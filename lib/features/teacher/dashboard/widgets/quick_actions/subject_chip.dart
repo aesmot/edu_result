@@ -1,10 +1,8 @@
-
-
 import 'package:flutter/material.dart';
 
 class SubjectChip extends StatelessWidget {
-
   const SubjectChip({
+    super.key,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -19,6 +17,9 @@ class SubjectChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textColor = selected ? Colors.white : Colors.black87;
+    final removeIconColor = onRemove != null
+        ? textColor
+        : textColor.withValues(alpha: 0.35);
 
     return Container(
       decoration: BoxDecoration(
@@ -37,7 +38,12 @@ class SubjectChip extends StatelessWidget {
               left: Radius.circular(8),
             ),
             child: Padding(
-              padding: const EdgeInsets.only(left: 10, top: 6, bottom: 2),
+              padding: const EdgeInsets.only(
+                left: 10,
+                right: 6,
+                top: 6,
+                bottom: 6,
+              ),
               child: Text(
                 label,
                 style: TextStyle(
@@ -54,8 +60,17 @@ class SubjectChip extends StatelessWidget {
               right: Radius.circular(8),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-              child: Icon(Icons.close, size: 14, color: textColor),
+              padding: const EdgeInsets.only(
+                left: 4,
+                right: 6,
+                top: 6,
+                bottom: 6,
+              ),
+              child: Icon(
+                Icons.close,
+                size: 14,
+                color: removeIconColor,
+              ),
             ),
           ),
         ],

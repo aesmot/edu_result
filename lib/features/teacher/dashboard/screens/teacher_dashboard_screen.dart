@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constant/app_colors.dart';
 import '../../../../shared/widgets/app_bar.dart';
 import '../../../examination/domain/models/examination_model.dart';
 import '../../../examination/widgets/examination_dropdown.dart';
 import '../../../result_view/presentation/screens/teacher_result_screen.dart';
 import '../../navigation/teacher_bottom_navigation.dart';
 import '../widgets/dashboard_quick_actions.dart';
-import '../widgets/recent_activity_section.dart';
-//import '../../navigation/widgets/teacher_bottom_navigation.dart';
-import 'profile_screen.dart'; // ProfileScreen এর আসল path অনুযায়ী মিলিয়ে নিন
+import 'profile_screen.dart';
 
+/// শিক্ষকের মূল ড্যাশবোর্ড।
+///
+/// নিচের নেভিগেশন বারে তিনটি ট্যাব:
+/// 0 = Home, 1 = Result, 2 = Profile
+///
+/// AppBar শুধু এই স্ক্রিনে থাকে, ট্যাবের ভেতরের স্ক্রিনে আলাদা AppBar দেখানো হয় না।
 class TeacherDashboardScreen extends StatefulWidget {
-
   const TeacherDashboardScreen({super.key});
 
   @override
@@ -20,43 +24,51 @@ class TeacherDashboardScreen extends StatefulWidget {
 }
 
 class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
-  ExaminationModel? selectedExam; // এটি ড্যাশবোর্ড স্টেটে থাকবে
-  String? selectedExaminationId;
+  /// ড্যাশবোর্ডে বর্তমানে নির্বাচিত পরীক্ষা।
+  ExaminationModel? selectedExam;
 
-
-  // বর্তমানে কোন ট্যাব সক্রিয়: 0 = Home, 1 = Result, 2 = Profile
+  /// বর্তমানে সক্রিয় ট্যাব।
   int _currentIndex = 0;
 
+  /// Home ট্যাবের কনটেন্ট।
   Widget _buildHome() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 12),
+          // পেজ টাইটেল ও নির্দেশনা (একসাথে একটি গ্রুপ)
           const Text(
-            'Teacher Dashboard Overview',
+            'Dashboard',
             style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 2),
+          const Text(
+            'Select an exam, then pick a class and subject',
+            style: TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+
+          const SizedBox(height: 16),
 
           ExaminationDropdown(
             selectedExaminationId: selectedExam?.id,
             onChanged: (examination) {
               setState(() {
-                selectedExam = examination; // এখানে সিলেক্ট করা এক্সাম সেট হলো
+                selectedExam = examination;
               });
             },
           ),
 
-
           const SizedBox(height: 16),
-           DashboardQuickActions(selectedExam: selectedExam,),
-          const SizedBox(height: 24),
-           RecentActivitySection(),
+
+          DashboardQuickActions(selectedExam: selectedExam),
         ],
       ),
     );
@@ -65,6 +77,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.scaffoldBackground,
       appBar: const UserAppBar(),
 
       // IndexedStack: ট্যাব বদলালেও আগের ট্যাবের অবস্থা ধরে রাখে
@@ -72,7 +85,8 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
         index: _currentIndex,
         children: [
           _buildHome(),
-          TeacherResultScreen(), // পরে আসল স্ক্রিন বসান
+          // Dashboard-এর AppBar-ই ব্যবহার হবে, তাই এখানে লুকানো
+          const TeacherResultScreen(showAppBar: false),
           const ProfileScreen(),
         ],
       ),

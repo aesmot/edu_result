@@ -1,13 +1,17 @@
-
 import 'package:flutter/material.dart';
 import 'mark_entry_table_header.dart';
 
-import 'student_mark_row.dart';
-
 /// Student marks table with a horizontally scrollable layout.
 class MarkEntryTable extends StatelessWidget {
+  final bool showMcq;
+  final bool showTheory;
+  final bool showPractical;
+
   const MarkEntryTable({
     super.key,
+    required this.showMcq,
+    required this.showTheory,
+    required this.showPractical,
     required this.children,
   });
 
@@ -16,7 +20,6 @@ class MarkEntryTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      //width: 1,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -38,7 +41,12 @@ class MarkEntryTable extends StatelessWidget {
           child: SizedBox(
             width: 780,
             child: Column(
-              children: [const MarkEntryTableHeader(),
+              children: [
+                MarkEntryTableHeader(
+                  showMcq: showMcq,
+                  showTheory: showTheory,
+                  showPractical: showPractical,
+                ),
                 ...children,
               ],
             ),
@@ -47,12 +55,4 @@ class MarkEntryTable extends StatelessWidget {
       ),
     );
   }
-
-
 }
-
-const _headerStyle = TextStyle(
-  color: Colors.white,
-  fontSize: 12,
-  fontWeight: FontWeight.w600,
-);

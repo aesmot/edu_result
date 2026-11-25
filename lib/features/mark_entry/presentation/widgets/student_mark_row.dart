@@ -15,6 +15,9 @@ class StudentMarkRow extends StatelessWidget {
     required this.onTheoryChanged,
     required this.onPracticalChanged,
     required this.total,
+    this.showMcq = true,
+    this.showTheory = true,
+    this.showPractical = true,
     this.mcqMax = 25,
     this.theoryMax = 50,
     this.practicalMax = 25,
@@ -35,12 +38,16 @@ class StudentMarkRow extends StatelessWidget {
 
   final int? total;
 
+  final bool showMcq;
+  final bool showTheory;
+  final bool showPractical;
+
   final int mcqMax;
   final int theoryMax;
   final int practicalMax;
   final bool enabled;
 
-  /// true hole input field, false hole shudhu text dekhabe.
+  /// true হলে ইনপুট ফিল্ড দেখাবে, false হলে শুধু টেক্সট দেখাবে।
   final bool isEditing;
 
   Widget _markCell({
@@ -48,24 +55,26 @@ class StudentMarkRow extends StatelessWidget {
     required int maxMark,
     required ValueChanged<String> onChanged,
   }) {
-    return SizedBox(
-      width: 58,
-      child: isEditing
-          ? MarkInputField(
-        controller: controller,
-        maxMark: maxMark,
-        onChanged: onChanged,
-        enabled: enabled,
+    if (!isEditing) {
+      return SizedBox(
         width: 58,
-      )
-          : Text(
-        controller.text.trim().isEmpty ? '—' : controller.text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
+        child: Text(
+          controller.text.trim().isEmpty ? '—' : controller.text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
         ),
-      ),
+      );
+    }
+
+    return MarkInputField(
+      controller: controller,
+      maxMark: maxMark,
+      onChanged: onChanged,
+      enabled: enabled,
+      width: 58,
     );
   }
 
@@ -114,31 +123,36 @@ class StudentMarkRow extends StatelessWidget {
           ),
 
           // MCQ
-          _markCell(
-            controller: mcqController,
-            maxMark: mcqMax,
-            onChanged: onMcqChanged,
-          ),
-
-          const SizedBox(width: 6),
+          if (showMcq) ...[
+            _markCell(
+              controller: mcqController,
+              maxMark: mcqMax,
+              onChanged: onMcqChanged,
+            ),
+            const SizedBox(width: 6),
+          ],
 
           // Theory
-          _markCell(
-            controller: theoryController,
-            maxMark: theoryMax,
-            onChanged: onTheoryChanged,
-          ),
-
-          const SizedBox(width: 6),
+          if (showTheory) ...[
+            _markCell(
+              controller: theoryController,
+              maxMark: theoryMax,
+              onChanged: onTheoryChanged,
+            ),
+            const SizedBox(width: 6),
+          ],
 
           // Practical
-          _markCell(
-            controller: practicalController,
-            maxMark: practicalMax,
-            onChanged: onPracticalChanged,
-          ),
+          if (showPractical) ...[
+            _markCell(
+              controller: practicalController,
+              maxMark: practicalMax,
+              onChanged: onPracticalChanged,
+            ),
+            const SizedBox(width: 6),
+          ],
 
-          const SizedBox(width: 20),
+          const SizedBox(width: 14),
 
           // Total
           SizedBox(

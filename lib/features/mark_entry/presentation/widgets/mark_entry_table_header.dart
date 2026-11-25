@@ -1,9 +1,17 @@
-
 import 'package:flutter/material.dart';
 
-/// Displays column headings for the student marks table.
+/// স্টুডেন্ট মার্কস টেবিলের কলাম হেডিং দেখানোর উইজেট
 class MarkEntryTableHeader extends StatelessWidget {
-  const MarkEntryTableHeader({super.key});
+  final bool showMcq;
+  final bool showTheory;
+  final bool showPractical;
+
+  const MarkEntryTableHeader({
+    super.key,
+    required this.showMcq,
+    required this.showTheory,
+    required this.showPractical,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -20,9 +28,9 @@ class MarkEntryTableHeader extends StatelessWidget {
           ],
         ),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          SizedBox(
+          const SizedBox(
             width: 42,
             child: Text(
               'Roll',
@@ -30,46 +38,53 @@ class MarkEntryTableHeader extends StatelessWidget {
               style: _headerStyle,
             ),
           ),
-          //SizedBox(width: 8),
-
-          SizedBox(
+          const SizedBox(width: 8),
+          const SizedBox(
             width: 160,
             child: Text(
               'Student Name',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: _headerStyle,
             ),
           ),
-
-          //SizedBox(width: 2),
-
-          SizedBox(
-            width: 58,
-            child: Center(
-              child: Text('MCQ', style: _headerStyle),
+          if (showMcq) ...[
+            const SizedBox(width: 6),
+            const SizedBox(
+              width: 58,
+              child: Text(
+                'MCQ',
+                textAlign: TextAlign.center,
+                style: _headerStyle,
+              ),
             ),
-          ),
-
-          //SizedBox(width: 6),
-
-          SizedBox(
-            width: 58,
-            child: Center(
-              child: Text('Theory', style: _headerStyle),
+          ],
+          if (showTheory) ...[
+            const SizedBox(width: 6),
+            const SizedBox(
+              width: 58,
+              child: Text(
+                'Theory',
+                textAlign: TextAlign.center,
+                style: _headerStyle,
+              ),
             ),
-          ),
-
-          SizedBox(width: 6),
-
-          SizedBox(
-            width: 58,
-            child: Center(
-              child: Text('Practical', style: _headerStyle),
+          ],
+          if (showPractical) ...[
+            const SizedBox(width: 6),
+            const SizedBox(
+              width: 58,
+              child: Text(
+                'Practical',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _headerStyle,
+              ),
             ),
-          ),
-
-          SizedBox(width: 20),
-
-          SizedBox(
+          ],
+          const SizedBox(width: 20),
+          const SizedBox(
             width: 42,
             child: Text(
               'Total',

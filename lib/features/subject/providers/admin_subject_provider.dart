@@ -22,3 +22,4 @@ FutureProvider<List<ClassSubjects>>((ref) async {
 final adminAllSubjectsProvider = FutureProvider<List<Subject>>((ref) async {
   return ref.watch(adminSubjectRepositoryProvider).getAllSubjects();
 });
+

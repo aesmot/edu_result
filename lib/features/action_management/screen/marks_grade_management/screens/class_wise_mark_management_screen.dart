@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../shared/widgets/app_bar.dart';
-import '../widgets/ClassListScreen.dart';
+import '../widgets/class_list_screen.dart';
 
 class ClassWiseMarkManagementScreen extends StatelessWidget {
   const ClassWiseMarkManagementScreen({super.key});

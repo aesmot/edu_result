@@ -1,90 +1,76 @@
 import 'package:flutter/material.dart';
-import 'package:result_management_system/core/constant/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// আপনার তৈরি করা আলাদা ডিজাইন উইজেটগুলো এখানে ইমপোর্ট করুন
-// (অথবা একই ফাইলে রাখলে ইমপোর্টের প্রয়োজন নেই)
+import '../../../../subject/domain/models/subject.dart'; // path মিলিয়ে নিন
+import '../providers/subject_marks_edit_provider.dart'; // path মিলিয়ে নিন
 import 'subject_edit_card_widget.dart';
 import 'subject_view_card_widget.dart';
 
-class SubjectItemCard extends StatefulWidget {
-  final String subjectName;
-  final String subtitle;
-  final int classNum;
+class SubjectItemCard extends ConsumerWidget {
+  final Subject subject;
+  final int classNum; // classId
 
   const SubjectItemCard({
     super.key,
-    required this.subjectName,
-    required this.subtitle,
+    required this.subject,
     required this.classNum,
   });
 
-  @override
-  State<SubjectItemCard> createState() => _SubjectItemCardState();
-}
+  String _fmt(double? v) {
+    if (v == null) return '0';
+    return v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+  }
 
-class _SubjectItemCardState extends State<SubjectItemCard> {
-  bool isEditing = false; // এডিট মোড অন/অফ ট্র্যাক করার জন্য
+  String _subtitle() {
+    final parts = <String>[];
+    if ((subject.mcqMax ?? 0) > 0) parts.add('MCQ ${_fmt(subject.mcqMax)}');
+    if ((subject.writtenMax ?? 0) > 0) {
+      parts.add('Written ${_fmt(subject.writtenMax)}');
+    }
+    if ((subject.practicalMax ?? 0) > 0) {
+      parts.add('Practical ${_fmt(subject.practicalMax)}');
+    }
+    if (parts.isEmpty) return 'Marks এখনো ঠিক করা হয়নি';
 
-  // ডিফল্ট মার্কস কন্ট্রোলার
-  late TextEditingController mcqController;
-  late TextEditingController writtenController;
-
-  @override
-  void initState() {
-    super.initState();
-    mcqController = TextEditingController(text: '25');
-    writtenController = TextEditingController(text: '75');
+    final total = (subject.mcqMax ?? 0) +
+        (subject.writtenMax ?? 0) +
+        (subject.practicalMax ?? 0);
+    return '${parts.join(', ')} = Total ${_fmt(total)}';
   }
 
   @override
-  void dispose() {
-    mcqController.dispose();
-    writtenController.dispose();
-    super.dispose();
-  }
+  Widget build(BuildContext context, WidgetRef ref) {
+    final key = subjectMarksKey(classNum, subject.id);
+    final edit = ref.watch(subjectMarksEditProvider(key));
+    final notifier = ref.read(subjectMarksEditProvider(key).notifier);
 
-  @override
-  Widget build(BuildContext context) {
-    int mcq = int.tryParse(mcqController.text) ?? 0;
-    int written = int.tryParse(writtenController.text) ?? 0;
-    int total = mcq + written;
-
-    // যদি isEditing true হয়, তবে এডিট কার্ড দেখাবে
-    if (isEditing) {
+    if (edit.isEditing) {
       return SubjectEditCardWidget(
-        subjectName: widget.subjectName,
-        mcqController: mcqController,
-        writtenController: writtenController,
-        total: total,
-        onSavePressed: () {
-          // TODO: Save logic here
-          setState(() {
-            isEditing = false;
-          });
-        },
-        onCancelPressed: () {
-          setState(() {
-            isEditing = false;
-          });
-        },
-        onChanged: (_) => setState(() {}),
+        subjectName: subject.name,
+        mcq: edit.mcq,
+        written: edit.written,
+        practical: edit.practical,
+        total: edit.total,
+        isSaving: edit.isSaving,
+        error: edit.error,
+        onMcqChanged: notifier.setMcq,
+        onWrittenChanged: notifier.setWritten,
+        onPracticalChanged: notifier.setPractical,
+        onSavePressed: () => notifier.save(
+          classId: classNum,
+          subjectId: subject.id,
+        ),
+        onCancelPressed: notifier.cancel,
       );
     }
 
-    // স্বাভাবিক নরমাল ভিউ মোড
     return SubjectViewCardWidget(
-      subjectName: widget.subjectName,
-      subtitle: widget.subtitle,
+      subjectName: subject.name,
+      subtitle: _subtitle(),
       onTap: () {
-        debugPrint(
-          'Selected: ${widget.subjectName} for Class ${widget.classNum}',
-        );
+        debugPrint('Selected: ${subject.name} for Class $classNum');
       },
-      onEditPressed: () {
-        setState(() {
-          isEditing = true;
-        });
-      },
+      onEditPressed: () => notifier.startEdit(subject),
     );
   }
 }

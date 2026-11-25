@@ -6,8 +6,8 @@ import '../../../subject/domain/models/class_subjects.dart';
 import '../../../subject/domain/models/subject.dart';
 import '../../../subject/providers/admin_subject_provider.dart';
 import 'domain/models/teacher_with_assigned_class.dart';
-
-
+import 'providers/assign_subject_provider.dart';
+import 'providers/teacher_with_assignments_provider.dart';
 
 class EditAssignSubClassScreen extends ConsumerStatefulWidget {
   final TeacherWithAssignedClass teacher;
@@ -23,6 +23,34 @@ class _EditAssignSubClassScreenState
     extends ConsumerState<EditAssignSubClassScreen> {
   int? _selectedClassId;
   String? _selectedSubjectId;
+  bool _saving = false;
+
+  void _showMessage(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _onAssign() async {
+    if (_selectedClassId == null || _selectedSubjectId == null) {
+      _showMessage('ক্লাস ও subject দুটোই বাছুন');
+      return;
+    }
+
+    setState(() => _saving = true);
+    try {
+      await ref.read(assignSubjectRepositoryProvider).assignSubject(
+        teacherUserId: widget.teacher.userId,
+        classId: _selectedClassId!,
+        subjectId: int.parse(_selectedSubjectId!),
+      );
+      ref.invalidate(teacherWithAssignmentsProvider);
+      _showMessage('Assign হয়েছে');
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      _showMessage(e.toString().replaceFirst('Exception: ', ''));
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +126,6 @@ class _EditAssignSubClassScreenState
                     ),
                   ),
                   const SizedBox(height: 20),
-
                   classesAsync.when(
                     loading: () => const Center(
                       child: Padding(
@@ -120,21 +147,28 @@ class _EditAssignSubClassScreenState
                     ),
                     data: (groups) => _buildSelectors(groups),
                   ),
-
                   const SizedBox(height: 20),
                   Row(
                     children: [
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: () => Navigator.pop(context),
+                          onPressed:
+                          _saving ? null : () => Navigator.pop(context),
                           child: const Text('Cancel'),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: FilledButton(
-                          onPressed: _onAssign,
-                          child: const Text('Assign'),
+                          onPressed: _saving ? null : _onAssign,
+                          child: _saving
+                              ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white),
+                          )
+                              : const Text('Assign'),
                         ),
                       ),
                     ],
@@ -149,13 +183,11 @@ class _EditAssignSubClassScreenState
   }
 
   Widget _buildSelectors(List<ClassSubjects> groups) {
-    // নির্বাচিত ক্লাস
     ClassSubjects? selectedGroup;
     for (final g in groups) {
       if (g.classId == _selectedClassId) selectedGroup = g;
     }
 
-    // এই teacher কে ওই ক্লাসে আগেই দেওয়া subject গুলো বাদ
     final assignedNames = <String>{};
     for (final c in widget.teacher.classes) {
       if (c.classId == _selectedClassId) {
@@ -182,13 +214,15 @@ class _EditAssignSubClassScreenState
             for (final g in groups)
               DropdownMenuItem(value: g.classId, child: Text(g.className)),
           ],
-          onChanged: (v) => setState(() {
+          onChanged: _saving
+              ? null
+              : (v) => setState(() {
             _selectedClassId = v;
             _selectedSubjectId = null;
           }),
         ),
         const SizedBox(height: 16),
-        const Text('Subject',
+        const Text('Subject *',
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
@@ -203,21 +237,11 @@ class _EditAssignSubClassScreenState
             for (final s in availableSubjects)
               DropdownMenuItem(value: s.id, child: Text(s.name)),
           ],
-          onChanged: availableSubjects.isEmpty
+          onChanged: (_saving || availableSubjects.isEmpty)
               ? null
               : (v) => setState(() => _selectedSubjectId = v),
         ),
       ],
     );
-  }
-
-  void _onAssign() {
-    if (_selectedClassId == null || _selectedSubjectId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ক্লাস ও subject দুটোই বাছুন')),
-      );
-      return;
-    }
-    // TODO: পরের ধাপে Supabase insert
   }
 }

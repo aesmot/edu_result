@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/constant/app_colors.dart';
 
 /// Reusable input field for entering a student's marks.
@@ -38,6 +38,10 @@ class MarkInputField extends StatelessWidget {
           fontWeight: FontWeight.w600,
           color: Colors.black87,
         ),
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          _MaxMarkFormatter(maxMark: maxMark),
+        ],
         decoration: InputDecoration(
           hintText: '0',
           hintStyle: TextStyle(
@@ -80,5 +84,34 @@ class MarkInputField extends StatelessWidget {
         onChanged: onChanged,
       ),
     );
+  }
+}
+
+/// Blocks input values greater than [maxMark] while allowing empty text.
+class _MaxMarkFormatter extends TextInputFormatter {
+  const _MaxMarkFormatter({required this.maxMark});
+
+  final int maxMark;
+
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue,
+      TextEditingValue newValue,
+      ) {
+    if (newValue.text.isEmpty) {
+      return newValue;
+    }
+
+    // যদি maxMark 0 বা নেগেটিভ হয়, তবে কোনো সংখ্যা ঢুকতে দেবে না
+    if (maxMark <= 0) {
+      return oldValue;
+    }
+
+    final int? enteredMark = int.tryParse(newValue.text);
+    if (enteredMark == null || enteredMark > maxMark) {
+      return oldValue;
+    }
+
+    return newValue;
   }
 }

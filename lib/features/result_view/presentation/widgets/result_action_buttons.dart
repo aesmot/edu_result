@@ -1,6 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:result_management_system/core/constant/app_colors.dart';
+// ১. এখানে PdfService ইমপোর্ট করা হলো (আপনার ফোল্ডার পাথ অনুযায়ী মিলিয়ে নেবেন)
+
+import '../../services/pdf_service.dart';
 
 class ResultActionButtons extends StatelessWidget {
   const ResultActionButtons({super.key});
@@ -27,7 +29,7 @@ class ResultActionButtons extends StatelessWidget {
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),
-            borderRadius: BorderRadius.circular(12), // Apnar preferred radius
+            borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
                 color: AppColors.primaryGradientEnd.withValues(alpha: 0.25),
@@ -37,10 +39,23 @@ class ResultActionButtons extends StatelessWidget {
             ],
           ),
           child: ElevatedButton(
-            onPressed: () {},
+            // ২. এখানে ফাঁকা onPressed: () {} এর জায়গায় নিচের কোডটি বসানো হলো
+            onPressed: () async {
+              await PdfService.showPdfPreview(
+                context: context, // context পাস করতে হবে
+                className: 'Class 9',
+                examName: 'বার্ষিক পরীক্ষা ২০২৬',
+                madrasahName: ' গয়েজউদ্দিন মহিলা ফাজিল মাদরাসা',
+                madrasahAddress: 'ঢাকা, বাংলাদেশ',
+                totalStudents: 50,
+                passed: 45,
+                failed: 5,
+                passRate: 90.0,
+              );
+            },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent, // Background transparent rakhte hobe
-              shadowColor: Colors.transparent,     // Default shadow remove korar jonno
+              backgroundColor: Colors.transparent,
+              shadowColor: Colors.transparent,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(
                 horizontal: 18,

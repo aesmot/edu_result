@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:result_management_system/features/action_management/screen/assign_subject_class_manage/providers/assign_subject_provider.dart';
+import 'package:result_management_system/features/action_management/screen/assign_subject_class_manage/providers/teacher_with_assignments_provider.dart';
 import 'package:result_management_system/shared/widgets/app_bar.dart';
 
 import 'assigned_card_Item.dart';

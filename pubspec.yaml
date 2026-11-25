@@ -19,11 +19,11 @@ dependencies:
   cupertino_icons: ^1.0.8
   pdf: ^3.11.1
   printing: ^5.13.2
+  archive: ^3.6.1
 
 
   # State Management (Latest Riverpod v3)
   flutter_riverpod: ^3.3.2
-
   go_router: ^14.8.1
 
   # Backend & Database (Latest Supabase)

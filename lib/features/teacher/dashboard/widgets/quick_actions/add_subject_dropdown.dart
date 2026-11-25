@@ -1,12 +1,13 @@
 
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../core/constant/app_colors.dart'; // আপনার আসল path অনুযায়ী মিলিয়ে নিন
 import '../../provider/teacher_class_provider.dart';
 
+/// "+ Subject" বাটন। চাপলে ক্লাসে যোগ করা যায় এমন বিষয়ের তালিকা খোলে।
 class AddSubjectDropdown extends StatelessWidget {
   const AddSubjectDropdown({
+    super.key,
     required this.options,
     required this.enabled,
     required this.onSelected,
@@ -18,53 +19,58 @@ class AddSubjectDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      // প্রস্থ সীমিত, তাই লম্বা নামেও overflow হবে না
-      constraints: const BoxConstraints(maxWidth: 100),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFF2563EB)),
+    return Opacity(
+      opacity: enabled ? 1 : 0.5,
+      child: PopupMenuButton<int>(
+        enabled: enabled,
+        padding: EdgeInsets.zero,
+        tooltip: 'সাবজেক্ট যোগ করুন',
+        color: AppColors.cardBackground,
+        surfaceTintColor: Colors.transparent,
+        elevation: 4,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: AppColors.border),
         ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<int>(
-            isDense: true,
-            isExpanded: true,
-            value: null,
-            hint: const Text(
-              '+ Subject',
+        onSelected: onSelected,
+        itemBuilder: (context) => options
+            .map(
+              (s) => PopupMenuItem<int>(
+            value: s.classSubjectId,
+            child: Text(
+              s.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF2563EB),
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textPrimary,
               ),
             ),
-            icon: const Icon(
-              Icons.arrow_drop_down,
-              size: 18,
-              color: Color(0xFF2563EB),
-            ),
-            items: options
-                .map(
-                  (s) => DropdownMenuItem<int>(
-                value: s.classSubjectId,
-                child: Text(
-                  s.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13),
+          ),
+        )
+            .toList(),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: AppColors.primaryLight,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.primarySoft),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.add, size: 14, color: AppColors.primary),
+              SizedBox(width: 2),
+              Text(
+                'Subject',
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
                 ),
               ),
-            )
-                .toList(),
-            onChanged: enabled
-                ? (value) {
-              if (value != null) onSelected(value);
-            }
-                : null,
+            ],
           ),
         ),
       ),

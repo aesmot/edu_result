@@ -14,4 +14,13 @@ abstract class AdminSubjectRepository {
 
   /// ক্লাস থেকে subject সরায়। Marks থাকলে মোছা যাবে না।
   Future<void> removeSubjectFromClass(int classId, int subjectId);
+
+  /// ক্লাসের একটা subject এর সর্বোচ্চ নম্বর (MCQ, Written, Practical) সেভ করে।
+  Future<void> updateMaxMarks({
+    required int classId,
+    required int subjectId,
+    required double mcq,
+    required double written,
+    required double practical,
+  });
 }

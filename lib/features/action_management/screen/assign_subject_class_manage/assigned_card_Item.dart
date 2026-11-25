@@ -110,37 +110,6 @@ class _AssignedCardItemState extends State<AssignedCardItem> {
               ),
 
 
-              /////////////Add btn
-              const SizedBox(width: 8),
-              InkWell(
-                onTap: widget.onEdit,
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2563EB).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color(0xFF2563EB).withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.edit_rounded, size: 14, color: Color(0xFF2563EB)),
-                      SizedBox(width: 4),
-                      Text(
-                        'Add class',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF2563EB),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
 
 
               /////////////edit btn
@@ -176,37 +145,6 @@ class _AssignedCardItemState extends State<AssignedCardItem> {
               ),
 
 
-              /////////////Delete class & Subject btn
-              const SizedBox(width: 8),
-              InkWell(
-                onTap: widget.onEdit,
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2563EB).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color(0xFF2563EB).withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.edit_rounded, size: 14, color: Color(0xFF2563EB)),
-                      SizedBox(width: 4),
-                      Text(
-                        'Delete class',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF2563EB),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
           const SizedBox(height: 12),

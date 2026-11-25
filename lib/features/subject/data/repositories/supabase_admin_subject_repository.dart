@@ -10,7 +10,7 @@ class SupabaseAdminSubjectRepository implements AdminSubjectRepository {
 
   SupabaseAdminSubjectRepository(this._client);
 
-  /// সব ক্লাস ও তাদের subject।
+  /// সব ক্লাস ও তাদের subject (সর্বোচ্চ নম্বর সহ)।
   @override
   Future<List<ClassSubjects>> getAllClassSubjects() async {
     try {
@@ -18,7 +18,8 @@ class SupabaseAdminSubjectRepository implements AdminSubjectRepository {
           .from('classes')
           .select(
         'class_id, class_name, '
-            'class_subjects(subjects(subject_id, subject_name))',
+            'class_subjects(mcq_max, written_max, practical_max, '
+            'subjects(subject_id, subject_name))',
       )
           .order('class_id');
 
@@ -32,7 +33,15 @@ class SupabaseAdminSubjectRepository implements AdminSubjectRepository {
           final subjectJson = cs['subjects'] as Map<String, dynamic>?;
           if (subjectJson == null) continue;
           subjects.add(
-            Subject.fromJson(subjectJson, classId: classId.toString()),
+            Subject.fromJson(
+              {
+                ...subjectJson,
+                'mcq_max': cs['mcq_max'],
+                'written_max': cs['written_max'],
+                'practical_max': cs['practical_max'],
+              },
+              classId: classId.toString(),
+            ),
           );
         }
         subjects.sort((a, b) => a.name.compareTo(b.name));
@@ -93,7 +102,6 @@ class SupabaseAdminSubjectRepository implements AdminSubjectRepository {
 
   /// ক্লাস থেকে subject সরায়। Marks থাকলে মোছা যাবে না।
   @override
-  @override
   Future<void> removeSubjectFromClass(int classId, int subjectId) async {
     try {
       final row = await _client
@@ -134,6 +142,35 @@ class SupabaseAdminSubjectRepository implements AdminSubjectRepository {
       }
     } on PostgrestException catch (e) {
       throw Exception('সাবজেক্ট মুছতে সমস্যা হয়েছে: ${e.message}');
+    }
+  }
+
+  /// ক্লাসের একটা subject এর সর্বোচ্চ নম্বর সেভ করে।
+  @override
+  Future<void> updateMaxMarks({
+    required int classId,
+    required int subjectId,
+    required double mcq,
+    required double written,
+    required double practical,
+  }) async {
+    try {
+      final updated = await _client
+          .from('class_subjects')
+          .update({
+        'mcq_max': mcq,
+        'written_max': written,
+        'practical_max': practical,
+      })
+          .eq('class_id', classId)
+          .eq('subject_id', subjectId)
+          .select();
+
+      if ((updated as List).isEmpty) {
+        throw Exception('সেভ হয়নি (update policy মিলছে না)');
+      }
+    } on PostgrestException catch (e) {
+      throw Exception('সেভ করতে সমস্যা হয়েছে: ${e.message}');
     }
   }
 }

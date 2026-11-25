@@ -1,11 +1,15 @@
 
-
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../core/constant/app_colors.dart';
+
+/// "Manage Results" কার্ড।
+///
+/// ক্লাস ও বিষয় দুটোই বাছা থাকলে নাম ও দুটি বাটন (Enter Marks, View Results)
+/// পাশাপাশি দেখায়, নাহলে একটি নির্দেশনামূলক বার্তা দেখায়।
 class ManageResultCard extends StatelessWidget {
   const ManageResultCard({
+    super.key,
     required this.selectedClassName,
     required this.selectedSubjectName,
     required this.onEnterMarks,
@@ -17,107 +21,39 @@ class ManageResultCard extends StatelessWidget {
   final VoidCallback onEnterMarks;
   final VoidCallback onViewResults;
 
+  static final RoundedRectangleBorder _cardShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(14),
+    side: const BorderSide(color: AppColors.border),
+  );
+
   @override
   Widget build(BuildContext context) {
-    if (selectedClassName != null && selectedSubjectName != null) {
+    final hasSelection =
+        selectedClassName != null && selectedSubjectName != null;
+
+    if (!hasSelection) {
       return Card(
-        elevation: 1,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: Colors.purple.shade100, width: 1.2),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        elevation: 0,
+        color: AppColors.cardBackground,
+        surfaceTintColor: Colors.transparent,
+        shape: _cardShape,
+        child: const Padding(
+          padding: EdgeInsets.all(20),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF3E8FF),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(
-                      Icons.assignment_rounded,
-                      color: Color(0xFF8B5CF6),
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          selectedClassName!,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          selectedSubjectName!,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey.shade600,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              Icon(
+                Icons.info_outline,
+                color: AppColors.textMuted,
+                size: 24,
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 14),
-                child: Divider(height: 1, color: Color(0xFFE5E7EB)),
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: onEnterMarks,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF8B5CF6),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  icon: const Icon(Icons.edit_note, size: 18),
-                  label: const Text(
-                    'Enter Marks',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: onViewResults,
-                  style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    side: const BorderSide(color: Color(0xFF8B5CF6)),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  icon: const Icon(
-                    Icons.visibility_outlined,
-                    size: 18,
-                    color: Color(0xFF8B5CF6),
-                  ),
-                  label: const Text(
-                    'View Results',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF8B5CF6),
-                    ),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Select a class and subject to manage results.',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                    height: 1.4,
                   ),
                 ),
               ),
@@ -127,23 +63,128 @@ class ManageResultCard extends StatelessWidget {
       );
     }
 
+    // ক্লাস ও বিষয় বাছা থাকলে মূল কার্ড
     return Card(
-      elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade200),
-      ),
+      elevation: 0,
+      color: AppColors.cardBackground,
+      surfaceTintColor: Colors.transparent,
+      shape: _cardShape,
       child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.info_outline, color: Colors.grey.shade400, size: 24),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Text(
-                'Select a class and subject to manage results.',
-                style: TextStyle(color: Colors.black54, fontSize: 13),
-              ),
+            // ক্লাস ও বিষয়ের তথ্য
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.assignment_rounded,
+                    color: AppColors.primary,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        selectedClassName!,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        selectedSubjectName!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              child: Divider(height: 1, color: AppColors.divider),
+            ),
+
+            // দুই বাটন পাশাপাশি: বাঁয়ে Enter Marks, ডানে View Results
+            Row(
+              children: [
+                // Primary action: Enter Marks
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: onEnterMarks,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 12,
+                      ),
+                    ),
+                    icon: const Icon(Icons.edit_note, size: 18),
+                    label: const Text(
+                      'Enter Marks',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 8),
+
+                // Secondary action: View Results
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onViewResults,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 12,
+                      ),
+                    ),
+                    icon: const Icon(Icons.visibility_outlined, size: 18),
+                    label: const Text(
+                      'View Results',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

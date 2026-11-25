@@ -19,18 +19,11 @@ class ManageResultsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const ColumnHeader(title: 'Manage Results'),
-        const SizedBox(height: 12),
-        ManageResultCard(
-          selectedClassName: selectedClassName,
-          selectedSubjectName: selectedSubjectName,
-          onEnterMarks: onEnterMarks,
-          onViewResults: onViewResults,
-        ),
-      ],
+    return ManageResultCard(
+      selectedClassName: selectedClassName,
+      selectedSubjectName: selectedSubjectName,
+      onEnterMarks: onEnterMarks,
+      onViewResults: onViewResults,
     );
   }
 }

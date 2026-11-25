@@ -63,7 +63,7 @@ class _UserAppBarState extends ConsumerState<UserAppBar> {
     final profile = ref.watch(teacherProfileControllerProvider).profile;
 
     final String rawName = (profile?['full_name'] as String?)?.trim() ?? '';
-    final String name = rawName.isNotEmpty ? rawName : 'Teacher';
+    final String name = rawName.isNotEmpty ? rawName : 'Admin';
     final String designation =
         (profile?['designation'] as String?)?.trim() ?? '';
     final String avatarUrl = (profile?['avatar_url'] as String?) ?? '';

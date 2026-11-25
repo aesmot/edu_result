@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:result_management_system/shared/widgets/app_snackbar.dart';
 
+import '../../../../core/constant/app_colors.dart';
 import '../../../../shared/widgets/app_bar.dart';
-//import '../controllers/mark_entry_provider.dart';
-import '../controllers/mark_service.dart';
 import '../providers/mark_entry_providers.dart';
 import '../widgets/mark_entry_table.dart';
 import '../widgets/student_mark_row.dart';
@@ -11,6 +11,7 @@ import '../widgets/mark_entry_bottom_bar.dart';
 import '../widgets/mark_exam_info_card.dart';
 import '../widgets/mark_entry_section_header.dart';
 
+/// মার্কস এন্ট্রি স্ক্রিন: নির্বাচিত পরীক্ষা, ক্লাস ও বিষয়ের শিক্ষার্থীদের নম্বর ওঠানো ও প্রকাশ করা।
 class MarkEntryScreen extends ConsumerWidget {
   final String examinationId;
   final String examinationName;
@@ -40,24 +41,28 @@ class MarkEntryScreen extends ConsumerWidget {
   classId: _parseClassId(className),
   );
 
+  /// সফল হলে সবুজ, ব্যর্থ হলে লাল snackbar (কেন্দ্রীয় [AppSnackbar] ব্যবহার করে)।
   void _showMessage(
       BuildContext context,
       String message, {
         bool isError = false,
       }) {
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? Colors.red : null,
-      ),
-    );
+    AppSnackbar.show(context, message, isError: isError);
   }
 
-  Future<void> _publish(BuildContext context, WidgetRef ref) async {
+  Future<void> _publish(
+      BuildContext context,
+      WidgetRef ref,
+      ) async {
     final result = await ref.read(markEntryProvider(_args).notifier).save();
+
     if (!context.mounted) return;
-    _showMessage(context, result.message, isError: !result.ok);
+
+    _showMessage(
+      context,
+      result.message,
+      isError: !result.ok,
+    );
   }
 
   @override
@@ -65,23 +70,48 @@ class MarkEntryScreen extends ConsumerWidget {
     final sheetAsync = ref.watch(markEntryProvider(_args));
 
     return Scaffold(
+      backgroundColor: AppColors.scaffoldBackground,
       appBar: const UserAppBar(),
       body: sheetAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
         error: (error, stack) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                const Icon(
+                  Icons.error_outline,
+                  size: 40,
+                  color: AppColors.error,
+                ),
+                const SizedBox(height: 12),
                 Text(
                   'ডেটা লোড করতে সমস্যা হয়েছে:\n$error',
                   textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    height: 1.4,
+                  ),
                 ),
-                const SizedBox(height: 12),
-                OutlinedButton(
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
                   onPressed: () => ref.invalidate(markEntryProvider(_args)),
-                  child: const Text('আবার চেষ্টা করুন'),
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: const Text('আবার চেষ্টা করুন'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -103,20 +133,19 @@ class MarkEntryScreen extends ConsumerWidget {
       children: [
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ১. পরীক্ষার তথ্য কার্ড
                 MarkExamInfoCard(
                   examName: examinationName,
                   academicYear: academicYear?.toString() ?? 'N/A',
                   className: className,
                   subjectName: subjectName,
                 ),
-                const SizedBox(height: 12),
 
-                // ২. এডিট বাটন
+                const SizedBox(height: 16),
+
                 Align(
                   alignment: Alignment.centerRight,
                   child: OutlinedButton.icon(
@@ -125,35 +154,56 @@ class MarkEntryScreen extends ConsumerWidget {
                       sheet.isEditing ? Icons.check : Icons.edit_outlined,
                       size: 18,
                     ),
-                    label: Text(sheet.isEditing ? 'Done' : 'Edit Marks'),
+                    label: Text(
+                      sheet.isEditing ? 'Done' : 'Edit Marks',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF2563EB),
-                      side: const BorderSide(color: Color(0xFF2563EB)),
+                      foregroundColor: AppColors.primary,
+                      backgroundColor: AppColors.primaryLight,
+                      side: const BorderSide(color: AppColors.primarySoft),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                   ),
                 ),
+
                 const SizedBox(height: 20),
 
-                // ৩. সেকশন হেডার
                 MarkEntrySectionHeader(
                   title: 'Student Marks Entry',
                   subtitle: 'Enter marks for each student',
-                  trailing: Text(
-                    '${sheet.students.length} Students',
-                    style: const TextStyle(
-                      color: Color(0xFF2563EB),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryLight,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${sheet.students.length} Students',
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
 
-                // ৪. স্টুডেন্ট মার্ক এন্ট্রি টেবিল
+                const SizedBox(height: 16),
+
                 MarkEntryTable(
+                  showMcq: sheet.showMcq,
+                  showTheory: sheet.showTheory,
+                  showPractical: sheet.showPractical,
                   children: [
                     for (final student in sheet.students)
                       StudentMarkRow(
@@ -163,9 +213,12 @@ class MarkEntryScreen extends ConsumerWidget {
                         mcqController: student.mcqController,
                         theoryController: student.theoryController,
                         practicalController: student.practicalController,
-                        mcqMax: MarkService.mcqMax,
-                        theoryMax: MarkService.theoryMax,
-                        practicalMax: MarkService.practicalMax,
+                        showMcq: sheet.showMcq,
+                        showTheory: sheet.showTheory,
+                        showPractical: sheet.showPractical,
+                        mcqMax: sheet.mcqMax,
+                        theoryMax: sheet.theoryMax,
+                        practicalMax: sheet.practicalMax,
                         total: sheet.totalOf(student),
                         onMcqChanged: (_) => notifier.markChanged(),
                         onTheoryChanged: (_) => notifier.markChanged(),
@@ -179,7 +232,6 @@ class MarkEntryScreen extends ConsumerWidget {
           ),
         ),
 
-        // ৫. বটম বার
         MarkEntryBottomBar(
           enteredCount: sheet.enteredCount,
           totalStudents: sheet.students.length,

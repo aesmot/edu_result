@@ -14,12 +14,15 @@ class TeacherResultScreen extends ConsumerStatefulWidget {
   final String? className;
   final String? subjectName;
 
+  final bool showAppBar;
+
   const TeacherResultScreen({
     super.key,
     this.examName,
     this.academicYear,
     this.className,
     this.subjectName,
+    this.showAppBar = true,
   });
 
   @override

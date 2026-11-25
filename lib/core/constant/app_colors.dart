@@ -1,87 +1,74 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Brand & Primary Colors
-  static const Color primary = Color(0xFF4353FF);
-  static const Color primaryDark = Color(0xFF2B3AEE);
+  AppColors._();
 
+  // ── Brand (একটাই primary পরিবার: Indigo) ──
+  static const Color primary = Color(0xFF4F46E5);
+  static const Color primaryDark = Color(0xFF4338CA);
+  static const Color primaryLight = Color(0xFFEEF2FF); // হালকা tint (selected bg, chip, dropdown fill)
+  static const Color primarySoft = Color(0xFFC7D2FE);  // হালকা border
 
-// Background LoginScreen Colors
-  static const Color primaryGradientStart = Color(0xFF4C9EEB);
-  static const Color primaryGradientEnd = Color(0xFF6B4EE6);
+  // ── Gradient (একবারই সংজ্ঞা, সবখানে এটাই) ──
+  static const Color gradientStart = Color(0xFF4F46E5);
+  static const Color gradientEnd = Color(0xFF6366F1);
 
-  //Login SignUp/Heading Text Color
-  static const Color authText = Color(0xFF4C9EEB);
+  static const LinearGradient primaryGradient = LinearGradient(
+    colors: [gradientStart, gradientEnd],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
 
-  // Auth Button Colors
-  static const Color authBtnStart = Color(0xFF4C9EEB);
-  static const Color authBtnEnd = Color(0xFF6B4EE6);
+  // আগের নামগুলো এখন একই gradient-কে নির্দেশ করে (কোনো ফাইল না ভেঙে)
+  static const Color primaryGradientStart = gradientStart;
+  static const Color primaryGradientEnd = gradientEnd;
+  static const Color authBtnStart = gradientStart;
+  static const Color authBtnEnd = gradientEnd;
+  static const Color tblHeadingStart = gradientStart;
+  static const Color tblHeadingEnd = gradientEnd;
+  static const Color iconGradientStart = gradientStart;
+  static const Color iconGradientEnd = gradientEnd;
 
+  // ── Auth ──
+  static const Color authText = primary;
 
-  // Backgrounds
-  static const Color scaffoldBackground = Color(0xFFF4F6FB);
+  // ── Accent (শুধু মূল action-এর জন্য) ──
+  static const Color accent = Color(0xFF10B981);
+  static const Color accentLight = Color(0xFFD1FAE5);
+
+  // ── Backgrounds ──
+  static const Color scaffoldBackground = Color(0xFFF8FAFC); // গোলাপি আভা নেই
   static const Color cardBackground = Colors.white;
   static const Color inputBackground = Color(0xFFF8FAFC);
-  static const Color toggleBackground = Color(0xFFEEF2F6);
+  static const Color toggleBackground = Color(0xFFF1F5F9);
 
-  // Text Colors
-  static const Color textPrimary = Color(0xFF1E293B);
+  // ── Text ──
+  static const Color textPrimary = Color(0xFF0F172A);
   static const Color textSecondary = Color(0xFF64748B);
   static const Color textMuted = Color(0xFF94A3B8);
 
-  // Borders & Dividers
+  // ── Borders & Dividers ──
   static const Color border = Color(0xFFE2E8F0);
+  static const Color divider = Color(0xFFF1F5F9);
 
-
-  // Navigation Bar Colors (BottomNav-এর জন্য)
+  // ── Navigation ──
   static const Color navBackground = Colors.white;
-  static const Color navSelected = primary; // অথবা AppColors.blue
+  static const Color navSelected = primary;
   static const Color navUnselected = Color(0xFF94A3B8);
 
-//status card
-// Active / Selected Border & Text Color
-  static const Color activeBorder = Color(0xFF2563EB); // Active কার্ডের ব্লু বর্ডার
-  static const Color activeText = Color(0xFF1D4ED8);   // Active কার্ডের লেখা/ফুটার টেক্সট
+  // ── Active / Selected state ──
+  static const Color activeBorder = primary;       // আগে আলাদা নীল ছিল, এখন primary
+  static const Color activeText = primaryDark;
+  static const Color activeBackground = primaryLight;
+  static const Color cardShadow = Color(0x1A4F46E5);
 
-  // Icon Gradient Colors (ছবি অনুযায়ী বেগুনি-নীল মিশ্রণ)
-  static const Color iconGradientStart = Color(0xFF3B82F6); // হালকা নীল
-  static const Color iconGradientEnd = Color(0xFF6366F1);   // গাঢ় বেগুনি/নীল
+  // ── Status card ──
+  static const Color statusCard = primaryLight;
+  static const Color StatusCard = statusCard; // পুরোনো নাম, পরে সরিয়ে দেবেন
+  static const Color cardBorder = primarySoft;
 
-  // Backgrounds & Cards
-  //static const Color cardBackground = Colors.white;
-  static const Color cardShadow = Color(0x1A2563EB); // Active গ্লোয়িং শ্যাডোর জন্য (Opacity সহ)
-
-  // Text Colors
-  //static const Color textPrimary = Color(0xFF0F172A);   // মূল টাইটেল (যেমন: শিক্ষক)
-  //static const Color textSecondary = Color(0xFF64748B); // সাব-টাইটেল (যেমন: ৪৮টি)
-  //static const Color textMuted = Color(0xFF94A3B8);     // ইন-অ্যাক্টিভ ফুটার টেক্সট
-
-  // Borders & Dividers
-  //static const Color border = Color(0xFFE2E8F0);        // সাধারণ কার্ডের বর্ডার
-  static const Color divider = Color(0xFFF1F5F9);       // কার্ডের ভিতরের ডিভাইডার
-
-
-//reusable table heading Gradiant color
-  static const Color tblHeadingStart = Color(0xFF4C9EEB);
-  static const Color tblHeadingEnd = Color(0xFF6B4EE6);
-
-
-//reusable Status Card Gradiant color
-  static const Color StatusCard = Color(0xFFD6E4FF);
-  static const Color cardBorder = Color(0xFFD6E4FF);
-
-
+  // ── Feedback ──
+  static const Color success = Color(0xFF10B981);
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color error = Color(0xFFEF4444);
 }
-/*
-Teal
-#14B8A6
-
-
-Blue
-#2563EB
-
-
-Indigo
-#4F46E5
-
- */

@@ -1,9 +1,13 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// validation ফলাফল: হয় rows, নয় errorMessage
+/// Validation result
 class MarkValidation {
-  const MarkValidation({this.rows = const [], this.errorMessage});
+  const MarkValidation({
+    this.rows = const [],
+    this.errorMessage,
+  });
 
   final List<Map<String, dynamic>> rows;
   final String? errorMessage;
@@ -12,36 +16,78 @@ class MarkValidation {
 }
 
 class MarkService {
-  static const int mcqMax = 25;
-  static const int theoryMax = 50;
-  static const int practicalMax = 25;
-
   static SupabaseClient get _db => Supabase.instance.client;
 
-  /// student_id -> সেভ করা মার্কের সারি
+  /// Fetch saved marks
   static Future<Map<int, Map<String, dynamic>>> fetch({
     required String examinationId,
     required int classSubjectId,
   }) async {
     final rows = await _db
         .from('marks')
-        .select('student_id, mcq_marks, written_marks, practical_marks')
+        .select(
+      'student_id, mcq_marks, written_marks, practical_marks',
+    )
         .eq('examination_id', examinationId)
         .eq('class_subject_id', classSubjectId);
 
-    return {for (final r in rows) (r['student_id'] as num).toInt(): r};
+    return {
+      for (final r in rows)
+        (r['student_id'] as num).toInt(): Map<String, dynamic>.from(r),
+    };
   }
 
-  /// খালি হলে null, সংখ্যা না হলে বা সীমার বাইরে হলে error
-  static ({num? value, bool ok}) _parse(String text, int max) {
+  /// Fetch admin-configured mark distribution from Supabase
+  static Future<Map<String, int>> fetchMarkConfiguration({
+    required int classSubjectId,
+  }) async {
+    final row = await _db
+        .from('class_subjects')
+        .select('mcq_max, written_max, practical_max')
+        .eq('class_subject_id', classSubjectId)
+        .single();
+
+    return {
+      'mcq': (row['mcq_max'] as num?)?.toInt() ?? 0,
+      'theory': (row['written_max'] as num?)?.toInt() ?? 0,
+      'practical': (row['practical_max'] as num?)?.toInt() ?? 0,
+    };
+  }
+
+  /// Parse and validate single component mark against Supabase max
+  static ({num? value, bool ok, String? message}) _parseComponent({
+    required String text,
+    required int max,
+    required String label,
+  }) {
     final t = text.trim();
-    if (t.isEmpty) return (value: null, ok: true);
-    final v = num.tryParse(t);
-    if (v == null || v < 0 || v > max) return (value: null, ok: false);
-    return (value: v, ok: true);
+
+    if (t.isEmpty) {
+      return (value: null, ok: true, message: null);
+    }
+
+    if (max <= 0) {
+      return (
+      value: null,
+      ok: false,
+      message: '$label মার্ক সর্বোচ্চ $max',
+      );
+    }
+
+    final value = num.tryParse(t);
+
+    if (value == null || value < 0 || value > max) {
+      return (
+      value: null,
+      ok: false,
+      message: '$label মার্ক সর্বোচ্চ $max',
+      );
+    }
+
+    return (value: value, ok: true, message: null);
   }
 
-  /// ছাত্রদের তালিকা যাচাই করে Supabase-এর rows বানায়
+  /// Build rows using Supabase mark limits
   static MarkValidation buildRows({
     required List<
         ({
@@ -50,28 +96,49 @@ class MarkService {
         String mcq,
         String theory,
         String practical,
-        })> students,
+        })>
+    students,
     required String examinationId,
     required int classSubjectId,
+    required int mcqMax,
+    required int theoryMax,
+    required int practicalMax,
   }) {
     final rows = <Map<String, dynamic>>[];
-    final badRolls = <String>[];
+    final errors = <String>[];
+
     final uid = _db.auth.currentUser?.id;
     final now = DateTime.now().toUtc().toIso8601String();
 
     for (final s in students) {
-      final mcq = _parse(s.mcq, mcqMax);
-      final theory = _parse(s.theory, theoryMax);
-      final practical = _parse(s.practical, practicalMax);
+      final mcq = _parseComponent(
+        text: s.mcq,
+        max: mcqMax,
+        label: 'MCQ',
+      );
+      final theory = _parseComponent(
+        text: s.theory,
+        max: theoryMax,
+        label: 'Theory',
+      );
+      final practical = _parseComponent(
+        text: s.practical,
+        max: practicalMax,
+        label: 'Practical',
+      );
 
-      final allEmpty =
-          mcq.value == null && theory.value == null && practical.value == null;
+      final allEmpty = mcq.value == null &&
+          theory.value == null &&
+          practical.value == null;
 
       if (!mcq.ok || !theory.ok || !practical.ok) {
-        badRolls.add(s.roll);
+        final reason =
+            mcq.message ?? theory.message ?? practical.message ?? '';
+        errors.add('রোল ${s.roll}: $reason');
         continue;
       }
-      if (allEmpty) continue; // কিছু লেখা নেই, বাদ
+
+      if (allEmpty) continue;
 
       rows.add({
         'student_id': s.studentId,
@@ -85,21 +152,25 @@ class MarkService {
       });
     }
 
-    if (badRolls.isNotEmpty) {
+    if (errors.isNotEmpty) {
       return MarkValidation(
-        errorMessage:
-        'রোল ${badRolls.join(', ')}: মার্ক ভুল বা সীমার বাইরে (MCQ $mcqMax, Theory $theoryMax, Practical $practicalMax)',
+        errorMessage: errors.join('\n'),
       );
     }
+
     if (rows.isEmpty) {
       return const MarkValidation(
         errorMessage: 'কোনো ছাত্রের মার্ক লেখা হয়নি',
       );
     }
+
     return MarkValidation(rows: rows);
   }
 
-  static Future<void> save(List<Map<String, dynamic>> rows) async {
+  /// Save marks
+  static Future<void> save(
+      List<Map<String, dynamic>> rows,
+      ) async {
     await _db.from('marks').upsert(
       rows,
       onConflict: 'student_id,class_subject_id,examination_id',
