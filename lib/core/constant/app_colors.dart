@@ -4,20 +4,37 @@ class AppColors {
   AppColors._();
 
   // ── Brand (একটাই primary পরিবার: Indigo) ──
-  static const Color primary = Color(0xFF4F46E5);
-  static const Color primaryDark = Color(0xFF4338CA);
-  static const Color primaryLight = Color(0xFFEEF2FF); // হালকা tint (selected bg, chip, dropdown fill)
-  static const Color primarySoft = Color(0xFFC7D2FE);  // হালকা border
 
-  // ── Gradient (একবারই সংজ্ঞা, সবখানে এটাই) ──
-  static const Color gradientStart = Color(0xFF4F46E5);
-  static const Color gradientEnd = Color(0xFF6366F1);
+
+  static const Color gradientStart = Color(0xFF08574E);
+  static const Color gradientEnd = Color(0xFF10B981);
 
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [gradientStart, gradientEnd],
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
   );
+
+  /////////////////
+
+  // ── Brand (green family sampled from the approved header design) ──
+  static const Color primary = Color(0xFF096C5D);
+  static const Color primaryDark = Color(0xFF08574E);
+  static const Color primaryLight = Color(0xFFE6F6F2);
+  static const Color primarySoft = Color(0xFFB7E3D8);
+
+  // ── Gradient (shared by buttons, table headings and icons) ──
+  //static const Color gradientStart = Color(0xFF08574E);
+  //static const Color gradientEnd = Color(0xFF0B9178);
+
+  // ── Hero header (authentication screens) ──
+  static const Color heroGradientStart = Color(0xFF08574E);
+  static const Color heroGradientEnd = Color(0xFF12B08F);
+
+  /// White at 8% opacity, used for the watermark pattern on the hero header.
+  static const Color heroPattern = Color(0x14FFFFFF);
+
+  //////
 
   // আগের নামগুলো এখন একই gradient-কে নির্দেশ করে (কোনো ফাইল না ভেঙে)
   static const Color primaryGradientStart = gradientStart;
@@ -60,7 +77,9 @@ class AppColors {
   static const Color activeBorder = primary;       // আগে আলাদা নীল ছিল, এখন primary
   static const Color activeText = primaryDark;
   static const Color activeBackground = primaryLight;
-  static const Color cardShadow = Color(0x1A4F46E5);
+  //static const Color cardShadow = Color(0x1A4F46E5);
+
+  static const Color cardShadow = Color(0x1A096C5D);
 
   // ── Status card ──
   static const Color statusCard = primaryLight;

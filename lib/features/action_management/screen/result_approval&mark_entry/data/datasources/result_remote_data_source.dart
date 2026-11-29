@@ -1,112 +1,145 @@
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class ResultRemoteDataSource {
-  final SupabaseClient _client;
+import '../../domain/models/class_result_sheet.dart';
+import '../../domain/models/mark_edit.dart';
+import '../../domain/models/result_publish_status.dart';
+import '../../domain/models/result_sheet_mapper.dart';
 
+/// Fetches students, class subjects and marks from Supabase, and saves marks.
+class ResultRemoteDataSource {
   ResultRemoteDataSource(this._client);
 
-  Future<List<Map<String, dynamic>>> getClassResults({
+  final SupabaseClient _client;
+
+  Future<ClassResultSheet> getClassResultSheet({
     required int classId,
     required String examinationId,
   }) async {
     try {
-      // 1. Fetch active students of selected class.
-      final studentResponse = await _client
-          .from('students')
-          .select('student_id, roll_number, student_name')
-          .eq('class_id', classId)
-          .eq('is_active', true)
-          .order('roll_number');
+      // --- Students & subjects (independent, so fetched in parallel) ---
+      final results = await Future.wait<PostgrestList>([
+        _client
+            .from('students')
+            .select('student_id, roll_number, student_name')
+            .eq('class_id', classId)
+            .eq('is_active', true),
+        _client
+            .from('class_subjects')
+            .select(
+          'class_subject_id, mcq_max, written_max, practical_max, '
+              'subjects(subject_name)',
+        )
+            .eq('class_id', classId)
+            .order('class_subject_id'),
+      ]);
 
-      final students = List<Map<String, dynamic>>.from(
-        studentResponse,
-      );
+      final studentRows = results[0];
+      final subjectRows = results[1];
 
-      if (students.isEmpty) return [];
-
-      // 2. Fetch subjects and maximum marks of selected class.
-      final subjectResponse = await _client
-          .from('class_subjects')
-          .select('''
-            class_subject_id,
-            subject_id,
-            mcq_max,
-            written_max,
-            practical_max,
-            subjects (
-              subject_name
-            )
-          ''')
-          .eq('class_id', classId)
-          .order('class_subject_id');
-
-      final subjects = List<Map<String, dynamic>>.from(
-        subjectResponse,
-      );
-
-      if (subjects.isEmpty) {
-        return students.map((student) {
-          return {
-            ...student,
-            'subjects': <Map<String, dynamic>>[],
-          };
-        }).toList();
+      if (studentRows.isEmpty || subjectRows.isEmpty) {
+        return ResultSheetMapper.build(
+          studentRows: studentRows,
+          subjectRows: subjectRows,
+          markRows: const [],
+        );
       }
 
-      // 3. Fetch marks for selected examination.
-      final studentIds = students
-          .map((student) => student['student_id'] as int)
+      // --- Marks ---
+      // Filtering by class_subject_id alone is enough: every class_subject
+      // belongs to this class. It also keeps the URL short for big classes.
+      final classSubjectIds = subjectRows
+          .map((row) => (row['class_subject_id'] as num).toInt())
           .toList();
 
-      final classSubjectIds = subjects
-          .map((subject) => subject['class_subject_id'] as int)
-          .toList();
-
-      final marksResponse = await _client
+      final markRows = await _client
           .from('marks')
-          .select('''
-            student_id,
-            class_subject_id,
-            written_marks,
-            mcq_marks,
-            practical_marks
-          ''')
+          .select(
+        'student_id, class_subject_id, mcq_marks, written_marks, '
+            'practical_marks',
+      )
           .eq('examination_id', examinationId)
-          .inFilter('student_id', studentIds)
           .inFilter('class_subject_id', classSubjectIds);
 
-      final marks = List<Map<String, dynamic>>.from(
-        marksResponse,
+      return ResultSheetMapper.build(
+        studentRows: studentRows,
+        subjectRows: subjectRows,
+        markRows: markRows,
       );
-
-      // 4. Attach subject-wise marks to each student.
-      return students.map((student) {
-        final studentId = student['student_id'];
-
-        final studentSubjects = subjects.map((subject) {
-          final classSubjectId = subject['class_subject_id'];
-
-          final mark = marks.where((item) {
-            return item['student_id'] == studentId &&
-                item['class_subject_id'] == classSubjectId;
-          }).firstOrNull;
-
-          return {
-            ...subject,
-            'written_marks': mark?['written_marks'],
-            'mcq_marks': mark?['mcq_marks'],
-            'practical_marks': mark?['practical_marks'],
-          };
-        }).toList();
-
-        return {
-          ...student,
-          'subjects': studentSubjects,
-        };
-      }).toList();
     } on PostgrestException catch (e) {
       throw Exception('Failed to fetch class results: ${e.message}');
+    }
+  }
+
+  /// Upserts marks on the unique key (student, class_subject, examination).
+  Future<void> saveMarks({
+    required String examinationId,
+    required List<MarkEntryInput> entries,
+  }) async {
+    final userId = _client.auth.currentUser?.id;
+    final now = DateTime.now().toUtc().toIso8601String();
+
+    try {
+      await _client.from('marks').upsert(
+        [
+          for (final e in entries)
+            {
+              'student_id': e.studentId,
+              'class_subject_id': e.classSubjectId,
+              'examination_id': examinationId,
+              'mcq_marks': e.mcq,
+              'written_marks': e.written,
+              'practical_marks': e.practical,
+              'created_by': userId,
+              'updated_at': now,
+            },
+        ],
+        onConflict: 'student_id,class_subject_id,examination_id',
+      );
+    } on PostgrestException catch (e) {
+      throw Exception('Failed to save marks: ${e.message}');
+    }
+  }
+  ////////////////
+  /// Reads the status row; no row means the result was never submitted.
+  Future<ResultPublishStatus> getPublishStatus({
+    required int classId,
+    required String examinationId,
+  }) async {
+    try {
+      final row = await _client
+          .from('result_status')
+          .select('status')
+          .eq('examination_id', examinationId)
+          .eq('class_id', classId)
+          .maybeSingle();
+
+      return ResultPublishStatus.fromDb(row?['status'] as String?);
+    } on PostgrestException catch (e) {
+      throw Exception('Failed to load publish status: ${e.message}');
+    }
+  }
+
+  /// Upserts on (examination, class) so the first publish creates the row.
+  Future<void> publishResult({
+    required int classId,
+    required String examinationId,
+  }) async {
+    final now = DateTime.now().toUtc().toIso8601String();
+
+    try {
+      await _client.from('result_status').upsert(
+        {
+          'examination_id': examinationId,
+          'class_id': classId,
+          'status': ResultPublishStatus.published.name,
+          'published_by': _client.auth.currentUser?.id,
+          'published_at': now,
+          'updated_at': now,
+        },
+        onConflict: 'examination_id,class_id',
+      );
+    } on PostgrestException catch (e) {
+      throw Exception('Failed to publish result: ${e.message}');
     }
   }
 }

@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constant/app_colors.dart';
 import '../../../../core/constant/app_text_styles.dart';
@@ -7,7 +9,6 @@ import 'auth_button.dart';
 import 'auth_footer.dart';
 
 class LoginForm extends StatefulWidget {
-  // onLoginPressed এখন bool (success/failure) রিটার্ন করবে
   final Future<bool> Function(String email, String password) onLoginPressed;
 
   const LoginForm({
@@ -20,11 +21,46 @@ class LoginForm extends StatefulWidget {
 }
 
 class _LoginFormState extends State<LoginForm> {
+  static const String _rememberedEmailKey = 'remembered_login_email';
+
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  bool _isPasswordVisible = false; // পাসওয়ার্ড ডিফল্টভাবে লুকানো থাকবে
+  bool _isPasswordVisible = false;
   bool _isLoading = false;
+  bool _rememberMe = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRememberedEmail();
+  }
+
+  // Restore the previously saved email address.
+  Future<void> _loadRememberedEmail() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedEmail = prefs.getString(_rememberedEmailKey);
+
+    if (!mounted) return;
+
+    if (savedEmail != null && savedEmail.isNotEmpty) {
+      setState(() {
+        _emailController.text = savedEmail;
+        _rememberMe = true;
+      });
+    }
+  }
+
+  // Save or remove the remembered email.
+  Future<void> _saveRememberedEmail(String email) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    if (_rememberMe) {
+      await prefs.setString(_rememberedEmailKey, email);
+    } else {
+      await prefs.remove(_rememberedEmailKey);
+    }
+  }
 
   Future<void> _handleLogin() async {
     final email = _emailController.text.trim();
@@ -44,11 +80,16 @@ class _LoginFormState extends State<LoginForm> {
     setState(() => _isLoading = true);
 
     try {
+      // Save email before authentication to avoid navigation timing issues.
+      await _saveRememberedEmail(email);
+
       final success = await widget.onLoginPressed(email, password);
 
-      // সফল হলে পাসওয়ার্ড ক্লিয়ার হবে, ভুল হলে পাসওয়ার্ড ফিল্ডে থেকে যাবে
       if (success && mounted) {
         _passwordController.clear();
+      } else if (!success) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(_rememberedEmailKey);
       }
     } finally {
       if (mounted) {
@@ -67,7 +108,7 @@ class _LoginFormState extends State<LoginForm> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20.0),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -141,21 +182,57 @@ class _LoginFormState extends State<LoginForm> {
             ),
           ),
 
-          // Forgot Password
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: () {},
-              child: Text(
-                'Forgot Password?',
-                style: AppTypography.actionText.copyWith(
-                  color: AppColors.authText,
+          // Remember Me and Forgot Password
+          Row(
+            children: [
+              Checkbox(
+                value: _rememberMe,
+                activeColor: AppColors.authText,
+                onChanged: (value) async {
+                  setState(() {
+                    _rememberMe = value ?? false;
+                  });
+
+                  if (!_rememberMe) {
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.remove(_rememberedEmailKey);
+                  }
+                },
+              ),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () async {
+                    setState(() {
+                      _rememberMe = !_rememberMe;
+                    });
+
+                    if (!_rememberMe) {
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.remove(_rememberedEmailKey);
+                    }
+                  },
+                  child: const Text(
+                    'Remember Me',
+                    style: TextStyle(
+                      color: AppColors.authText,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
               ),
-            ),
+              TextButton(
+                onPressed: () {},
+                child: Text(
+                  'Forgot Password?',
+                  style: AppTypography.actionText.copyWith(
+                    color: AppColors.authText,
+                  ),
+                ),
+              ),
+            ],
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 15),
 
           // Login Button
           SizedBox(

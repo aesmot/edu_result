@@ -56,6 +56,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       },
     );
     return LoginBackground(
+      title: '',
       child: SignUpForm(
         onLoginPressed: () {
           // Login screen-e fire jawar jonno

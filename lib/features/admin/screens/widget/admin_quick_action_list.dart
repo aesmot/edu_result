@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../action_management/screen/assign_subject_class_manage/assign_subject_class_manage_screen.dart';
 import '../../../action_management/screen/marks_grade_management/screens/class_wise_mark_management_screen.dart';
-import '../../../action_management/screen/result_manage/manage_results_screen.dart';
+import '../../../action_management/screen/result_approval&mark_entry/result_approval_mark_entry_screen.dart';
 import '../../../action_management/widget/teacher_list_screen.dart';
 
 class AdminQuickActionsSection extends StatelessWidget {
@@ -20,7 +20,7 @@ class AdminQuickActionsSection extends StatelessWidget {
         'color': const Color(0xFFEF4444),
         'bgColor': const Color(0xFFF8FAFC),
         'iconBg': const Color(0xFFFEE2E2),
-        'page': ManageResultsScreen(),
+        'page': ResultApprovalMarkEntryScreen(),
       },
       {
         'title': 'Manage Teachers',

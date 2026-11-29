@@ -45,6 +45,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
 
     return LoginBackground(
+      title: ' হাজী গোয়েজ উদ্দিন মহিলা ফাজিল (ডিগ্রি) মাদ্রাসা',
       child: LoginForm(
         onLoginPressed: (email, password) async {
           await ref.read(authControllerProvider.notifier).login(

@@ -1,9 +1,11 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/constant/app_colors.dart';
 import '../../features/authentication/presentation/screens/login_screen.dart';
+import '../../features/authentication/presentation/widgets/islamic_pattern_painter.dart';
 import '../../features/teacher/dashboard/controller/teacher_profile_controller.dart';
 
 class UserAppBar extends ConsumerStatefulWidget
@@ -22,16 +24,17 @@ class _UserAppBarState extends ConsumerState<UserAppBar> {
   void initState() {
     super.initState();
 
-    // প্রোফাইল লোড না থাকলে একবার লোড করবে
+    // Load the teacher profile once after the first frame.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final state = ref.read(teacherProfileControllerProvider);
+
       if (state.profile == null && !state.isLoading) {
         try {
           await ref
               .read(teacherProfileControllerProvider.notifier)
               .loadProfile();
         } catch (_) {
-          // AppBar এ এরর দেখানোর দরকার নেই
+          // Profile loading errors are handled outside the AppBar.
         }
       }
     });
@@ -45,28 +48,36 @@ class _UserAppBarState extends ConsumerState<UserAppBar> {
       if (!mounted) return;
 
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        MaterialPageRoute(
+          builder: (_) => const LoginScreen(),
+        ),
             (route) => false,
       );
     } catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Logout failed: $e')),
+        SnackBar(
+          content: Text('Logout failed: $e'),
+        ),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // profile is a nullable Map<String, dynamic>
     final profile = ref.watch(teacherProfileControllerProvider).profile;
 
-    final String rawName = (profile?['full_name'] as String?)?.trim() ?? '';
+    final String rawName =
+        (profile?['full_name'] as String?)?.trim() ?? '';
+
     final String name = rawName.isNotEmpty ? rawName : 'Admin';
+
     final String designation =
         (profile?['designation'] as String?)?.trim() ?? '';
-    final String avatarUrl = (profile?['avatar_url'] as String?) ?? '';
+
+    final String avatarUrl =
+        (profile?['avatar_url'] as String?) ?? '';
 
     return AppBar(
       automaticallyImplyLeading: false,
@@ -74,6 +85,8 @@ class _UserAppBarState extends ConsumerState<UserAppBar> {
       backgroundColor: Colors.transparent,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
+
+      // Gradient background with subtle Islamic geometric pattern.
       flexibleSpace: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -85,7 +98,16 @@ class _UserAppBarState extends ConsumerState<UserAppBar> {
             end: Alignment.centerRight,
           ),
         ),
+        child: CustomPaint(
+          painter: IslamicPatternPainter(
+            color: Colors.white.withValues(alpha: 0.08),
+            cellSize: 58,
+            strokeWidth: 1,
+          ),
+          child: const SizedBox.expand(),
+        ),
       ),
+
       title: Row(
         children: [
           CircleAvatar(
@@ -94,10 +116,15 @@ class _UserAppBarState extends ConsumerState<UserAppBar> {
             backgroundImage:
             avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
             child: avatarUrl.isEmpty
-                ? const Icon(Icons.person, color: Colors.grey)
+                ? const Icon(
+              Icons.person,
+              color: Colors.grey,
+            )
                 : null,
           ),
+
           const SizedBox(width: 12),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,6 +140,7 @@ class _UserAppBarState extends ConsumerState<UserAppBar> {
                     color: Colors.white,
                   ),
                 ),
+
                 if (designation.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
@@ -130,10 +158,11 @@ class _UserAppBarState extends ConsumerState<UserAppBar> {
           ),
         ],
       ),
+
       actions: [
         IconButton(
           onPressed: () {
-            // Notification action
+            // Notification action.
           },
           icon: const Icon(
             Icons.notifications_none_rounded,
@@ -141,6 +170,7 @@ class _UserAppBarState extends ConsumerState<UserAppBar> {
             size: 25,
           ),
         ),
+
         IconButton(
           onPressed: _logout,
           icon: const Icon(
@@ -150,11 +180,17 @@ class _UserAppBarState extends ConsumerState<UserAppBar> {
           ),
           tooltip: 'Logout',
         ),
+
         const SizedBox(width: 10),
       ],
+
       bottom: const PreferredSize(
         preferredSize: Size.fromHeight(1),
-        child: Divider(height: 1, thickness: 1, color: Colors.white24),
+        child: Divider(
+          height: 1,
+          thickness: 1,
+          color: Colors.white24,
+        ),
       ),
     );
   }

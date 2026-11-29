@@ -4,6 +4,7 @@ import 'package:result_management_system/shared/widgets/app_bar.dart';
 import '../../../../shared/widgets/section_heading.dart';
 import '../widgets/admin_result_view_widget/class_result_list.dart';
 import '../widgets/admin_result_view_widget/exam_info_banner.dart';
+import '../widgets/admin_result_view_widget/admin_result_exam_selector.dart';
 import '../widgets/result_action_buttons.dart';
 
 class AdminResultScreen extends StatelessWidget {
@@ -23,6 +24,10 @@ class AdminResultScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ExamInfoBanner(),
+                  SizedBox(height: 14),
+                  AdminResultExamSelector(),
+                  SizedBox(height: 26),
+
                   SizedBox(height: 26),
                   SectionHeading(
                     title: 'CLASS-WISE RESULT OVERVIEW',
