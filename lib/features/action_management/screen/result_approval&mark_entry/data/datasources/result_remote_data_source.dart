@@ -1,3 +1,4 @@
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/models/class_result_sheet.dart';
@@ -11,6 +12,30 @@ class ResultRemoteDataSource {
 
   final SupabaseClient _client;
 
+  /// Rows requested per page. Supabase truncates a single response at its
+  /// row limit (1000 by default) without raising an error.
+  static const int _pageSize = 1000;
+
+  /// Reads every page of a query so no row is silently dropped.
+  ///
+  /// [buildQuery] must include an `order(...)` so pages never overlap or skip
+  /// rows. The offset advances by the rows actually received and the loop
+  /// ends on an empty page, so it stays correct even if the server limit is
+  /// lower than [_pageSize].
+  Future<PostgrestList> _fetchAll(
+      PostgrestTransformBuilder<PostgrestList> Function() buildQuery,
+      ) async {
+    final rows = <Map<String, dynamic>>[];
+    var from = 0;
+
+    while (true) {
+      final page = await buildQuery().range(from, from + _pageSize - 1);
+      if (page.isEmpty) return rows;
+      rows.addAll(page);
+      from += page.length;
+    }
+  }
+
   Future<ClassResultSheet> getClassResultSheet({
     required int classId,
     required String examinationId,
@@ -18,11 +43,14 @@ class ResultRemoteDataSource {
     try {
       // --- Students & subjects (independent, so fetched in parallel) ---
       final results = await Future.wait<PostgrestList>([
-        _client
-            .from('students')
-            .select('student_id, roll_number, student_name')
-            .eq('class_id', classId)
-            .eq('is_active', true),
+        _fetchAll(
+              () => _client
+              .from('students')
+              .select('student_id, roll_number, student_name')
+              .eq('class_id', classId)
+              .eq('is_active', true)
+              .order('student_id'),
+        ),
         _client
             .from('class_subjects')
             .select(
@@ -51,14 +79,17 @@ class ResultRemoteDataSource {
           .map((row) => (row['class_subject_id'] as num).toInt())
           .toList();
 
-      final markRows = await _client
-          .from('marks')
-          .select(
-        'student_id, class_subject_id, mcq_marks, written_marks, '
-            'practical_marks',
-      )
-          .eq('examination_id', examinationId)
-          .inFilter('class_subject_id', classSubjectIds);
+      final markRows = await _fetchAll(
+            () => _client
+            .from('marks')
+            .select(
+          'student_id, class_subject_id, mcq_marks, written_marks, '
+              'practical_marks',
+        )
+            .eq('examination_id', examinationId)
+            .inFilter('class_subject_id', classSubjectIds)
+            .order('mark_id'),
+      );
 
       return ResultSheetMapper.build(
         studentRows: studentRows,
@@ -99,7 +130,9 @@ class ResultRemoteDataSource {
       throw Exception('Failed to save marks: ${e.message}');
     }
   }
-  ////////////////
+
+  // --- Publish status ---
+
   /// Reads the status row; no row means the result was never submitted.
   Future<ResultPublishStatus> getPublishStatus({
     required int classId,
@@ -119,27 +152,5 @@ class ResultRemoteDataSource {
     }
   }
 
-  /// Upserts on (examination, class) so the first publish creates the row.
-  Future<void> publishResult({
-    required int classId,
-    required String examinationId,
-  }) async {
-    final now = DateTime.now().toUtc().toIso8601String();
 
-    try {
-      await _client.from('result_status').upsert(
-        {
-          'examination_id': examinationId,
-          'class_id': classId,
-          'status': ResultPublishStatus.published.name,
-          'published_by': _client.auth.currentUser?.id,
-          'published_at': now,
-          'updated_at': now,
-        },
-        onConflict: 'examination_id,class_id',
-      );
-    } on PostgrestException catch (e) {
-      throw Exception('Failed to publish result: ${e.message}');
-    }
-  }
 }

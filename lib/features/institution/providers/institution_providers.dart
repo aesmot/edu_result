@@ -17,6 +17,10 @@ final institutionRepositoryProvider = Provider<InstitutionRepository>((ref) {
 final institutionProvider =
 AsyncNotifierProvider<InstitutionNotifier, InstitutionInfo?>(
   InstitutionNotifier.new,
+  // Fail fast. Riverpod 3 silently retries failed providers with backoff,
+  // which keeps the settings form from opening while the real error
+  // (for example an RLS denial) stays hidden from the admin.
+  retry: (retryCount, error) => null,
 );
 
 class InstitutionNotifier extends AsyncNotifier<InstitutionInfo?> {

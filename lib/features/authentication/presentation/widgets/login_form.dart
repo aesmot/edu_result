@@ -62,6 +62,7 @@ class _LoginFormState extends State<LoginForm> {
     }
   }
 
+
   Future<void> _handleLogin() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -80,16 +81,14 @@ class _LoginFormState extends State<LoginForm> {
     setState(() => _isLoading = true);
 
     try {
-      // Save email before authentication to avoid navigation timing issues.
-      await _saveRememberedEmail(email);
-
+      // Authenticate first without waiting for local preferences.
       final success = await widget.onLoginPressed(email, password);
 
       if (success && mounted) {
         _passwordController.clear();
-      } else if (!success) {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.remove(_rememberedEmailKey);
+
+        // Save the email only after successful authentication.
+        await _saveRememberedEmail(email);
       }
     } finally {
       if (mounted) {
@@ -97,6 +96,7 @@ class _LoginFormState extends State<LoginForm> {
       }
     }
   }
+//////////////
 
   @override
   void dispose() {

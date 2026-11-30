@@ -28,6 +28,12 @@ CLAUDE.md — Edu Result
    Offline (planned)	Drift (SQLite) with a custom sync service; see Section 9
    Do not upgrade or add dependencies without explaining the reason.
 4. ### No Assumptions (verify before writing)
+### Delivery Workflow (hard rules, broken on 2026-11-30; never repeat)
+- Before writing a new UI/PDF/report feature, list the files to create (one responsibility each, max ~80 lines) and wait for approval. Never write one big file and split it afterwards.
+- Right before giving any Find/Replace, re-read the CURRENT file through MCP. Never write a Find string from memory of an earlier message; the developer may have edited the file since.
+- A full file is allowed only when it is new, or when the developer asks for it and it is under ~100 lines. Otherwise give Find/Replace only.
+- Sectioned outputs (PDF, reports) follow one pattern: a `*_layout.dart` constants file, one file per section, and a thin builder that assembles them. Reference: `features/result_view/services/pdf/`.
+- One file per step. Wait for confirmation before the next one.
 - Never write an import, class name, method, field, provider, or file path from memory or guesswork.
 - Before using any existing symbol, open the file that defines it through MCP and confirm it exists and its exact signature.
 - Write each import path only after confirming the file that defines the symbol.
@@ -298,3 +304,21 @@ Corrections:
 - flutter analyze NOT run on any of the above.
   Next
 - Run flutter analyze, fix errors; replace dummy list in approval screen; real ExamInfoBanner; server-side already-published check; verify live `result_status` constraint; P0 security items.
+- Last Session
+  Date: 2026-11-30
+  Done:
+- Institution feature layering fixed: `InstitutionInfo` now only in `domain/models`, repository impl in `data/repositories`, duplicate dialog and old files removed. Only `presentation/widgets/institution_form_dialog.dart` remains.
+- Settings icon (ClassResultDetailsScreen -> InstitutionFormDialog) fixed. Root cause was Supabase, not Flutter: `authenticated` had no SELECT/INSERT/UPDATE grant on `institution_settings` (HTTP 403). Granted select/insert/update to `authenticated`; revoked truncate/references/trigger from `anon` and `authenticated`.
+- `institutionProvider` uses `retry: (retryCount, error) => null` so errors surface instead of being retried silently.
+- `ClassResultTable` is centered and `ClassResultDetailsScreen` uses full window width (table grows with subject count).
+- Live columns verified for `students` (student_id, roll_number, student_name, class_id, is_active), `marks`, `examinations`.
+  Known issues / not done:
+- Print / Save PDF still disabled (`onPrint`/`onSavePdf` = null). `PdfService` and `ResultActionButtons` still hardcoded; institution not yet used in PDF; Bengali font not bundled.
+- `marks` and `students` queries hit the 1000-row default limit; large classes can lose marks and show false fails. Needs pagination.
+- Grants for `result_status` and `grade_scales` not verified. `result_status` unique constraint (examination_id, class_id) not verified.
+- `classResultOverviewProvider`: grade scales future is not awaited for unpublished classes (possible unhandled error).
+- `PrintHeaderWidget` still stores institution data in SharedPreferences; dead files: `ClassResultRepository`, `ClassResultModel`, empty result_view data/domain files.
+- Verify `_editInstitution` in class_result_details_screen.dart has the `ref.invalidate(institutionProvider)` step applied.
+- flutter analyze: no institution/result_view issues in the pasted partial output; full output not seen.
+  Next
+- Verify grants (result_status, grade_scales), then fix marks pagination, then wire Print/Save PDF with institution data and a bundled Bengali font, then dead-file cleanup.

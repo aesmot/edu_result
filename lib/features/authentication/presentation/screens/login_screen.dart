@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../controller/auth_controller.dart';
+import '../controllers/auth_controller.dart';
 import '../widgets/login_form.dart';
 import 'auth_role_router.dart';
 import 'login_background.dart';

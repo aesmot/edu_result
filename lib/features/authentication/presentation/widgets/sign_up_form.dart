@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constant/app_colors.dart';
-import 'authInput_decoration.dart';
+import 'auth_input_decoration.dart';
 import 'auth_button.dart';
 import 'auth_footer.dart';
 import 'auth_method_button.dart'; // আলাদা করা মেথড বাটন ইমপোর্ট

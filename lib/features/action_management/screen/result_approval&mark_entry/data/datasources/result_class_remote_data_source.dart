@@ -1,7 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../domain/models/mark_edit.dart';
 import '../../domain/models/result_class.dart';
-
+import '../../domain/models/result_publish_status.dart';
 /// Handles remote class data retrieval from Supabase.
 class ResultClassRemoteDataSource {
   final SupabaseClient _client;
