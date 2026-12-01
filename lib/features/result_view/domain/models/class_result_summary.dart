@@ -1,4 +1,3 @@
-
 import '../../../action_management/screen/result_approval&mark_entry/domain/models/class_result_sheet.dart';
 import '../../../action_management/screen/result_approval&mark_entry/domain/models/result_publish_status.dart';
 
@@ -30,6 +29,27 @@ class ClassResultOverview {
   final ClassResultSummary? summary;
 }
 
+/// One student's grade in a single subject.
+///
+/// Computed by `ClassResultCalculator` from the admin's grade scale, so the
+/// table, the result card and the PDF always show the same grade.
+class SubjectResult {
+  const SubjectResult({
+    required this.grade,
+    required this.point,
+    required this.passed,
+  });
+
+  /// Letter grade of the subject (for example "A+").
+  final String grade;
+
+  /// Grade point of the subject (for example 5.00).
+  final double point;
+
+  /// Whether the subject reached the pass mark.
+  final bool passed;
+}
+
 /// One student's final row in the class result table.
 class StudentResultRow {
   const StudentResultRow({
@@ -39,6 +59,7 @@ class StudentResultRow {
     required this.gpa,
     required this.grade,
     this.merit,
+    this.subjectResults = const {},
   });
 
   final StudentClassResult student;
@@ -53,6 +74,11 @@ class StudentResultRow {
 
   /// Position among passed students; `null` for failed students.
   final int? merit;
+
+  /// Grade of each subject, keyed by `class_subject_id`.
+  ///
+  /// Empty until `ClassResultCalculator` fills it.
+  final Map<int, SubjectResult> subjectResults;
 }
 
 /// Everything the class result table needs.

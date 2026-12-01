@@ -37,6 +37,12 @@ class AuthRepositoryImpl implements AuthRepository {
     return _dataSource.restoreSession();
   }
 
+  //forget password
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _dataSource.sendPasswordResetEmail(email);
+  }
+
   @override
   Future<void> signOut() {
     return _dataSource.signOut();

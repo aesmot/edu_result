@@ -8,6 +8,8 @@ class AuthRemoteDataSource {
   final SupabaseClient _supabase;
 
   /// Registers a new teacher using email and password.
+  ///
+  /// Profile records are created automatically by the database trigger.
   Future<void> signUp({
     required String name,
     required String identifier,
@@ -28,20 +30,6 @@ class AuthRemoteDataSource {
     if (user == null) {
       throw Exception('Signup failed. Please try again.');
     }
-
-    // New teacher accounts require admin approval.
-    await _supabase.from('profiles').upsert({
-      'user_id': user.id,
-      'role': 'teacher',
-      'approval_status': 'pending',
-    });
-
-    // Save the teacher's additional profile information.
-    await _supabase.from('teacher_profiles').insert({
-      'user_id': user.id,
-      'full_name': name.trim(),
-      'email': email,
-    });
   }
 
   /// Authenticates the user and validates role and approval status.
@@ -131,5 +119,12 @@ class AuthRemoteDataSource {
   /// Signs out the currently authenticated user.
   Future<void> signOut() async {
     await _supabase.auth.signOut();
+  }
+//Forget password
+
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _supabase.auth.resetPasswordForEmail(
+      email.trim().toLowerCase(),
+    );
   }
 }

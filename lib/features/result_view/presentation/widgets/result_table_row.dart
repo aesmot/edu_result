@@ -14,10 +14,15 @@ class ResultTableRow extends StatelessWidget {
     super.key,
     required this.row,
     required this.subjects,
+    this.onNameTap,
   });
 
   final StudentResultRow row;
   final List<ResultSubject> subjects;
+
+  /// Called when the student name is tapped; the name is not clickable
+  /// when this is `null`.
+  final VoidCallback? onNameTap;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +38,7 @@ class ResultTableRow extends StatelessWidget {
             ResultTableLayout.nameWidth,
             bold: true,
             textAlign: TextAlign.start,
+            onTap: onNameTap,
           ),
           for (final subject in subjects)
             _BodyCell(
@@ -74,6 +80,8 @@ class ResultTableRow extends StatelessWidget {
 }
 
 /// Body cell with the shared row height and default divider.
+///
+/// Pass [onTap] to make the cell clickable (used for the student name).
 class _BodyCell extends StatelessWidget {
   const _BodyCell(
       this.text,
@@ -82,6 +90,7 @@ class _BodyCell extends StatelessWidget {
         this.color,
         this.textAlign = TextAlign.center,
         this.showDivider = true,
+        this.onTap,
       });
 
   final String text;
@@ -90,10 +99,11 @@ class _BodyCell extends StatelessWidget {
   final Color? color;
   final TextAlign textAlign;
   final bool showDivider;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return ResultTableCell(
+    final cell = ResultTableCell(
       text,
       width: width,
       height: ResultTableLayout.rowHeight,
@@ -101,6 +111,15 @@ class _BodyCell extends StatelessWidget {
       bold: bold,
       color: color,
       showDivider: showDivider,
+    );
+    if (onTap == null) return cell;
+
+    // Why: the table card has an opaque background, which would hide the
+    // ripple of a plain InkWell. A transparent Material right above the
+    // cell keeps the hover/tap feedback visible.
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(onTap: onTap, child: cell),
     );
   }
 }

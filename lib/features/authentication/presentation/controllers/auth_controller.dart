@@ -72,4 +72,10 @@ class AuthController extends AsyncNotifier<String?> {
       return null;
     });
   }
+
+  //Forget password
+  Future<void> sendPasswordResetEmail(String email) async {
+    await ref.read(authRepositoryProvider).sendPasswordResetEmail(email);
+  }
+
 }

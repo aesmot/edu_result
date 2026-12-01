@@ -13,6 +13,7 @@ abstract interface class AuthRepository {
   });
 
   Future<String?> restoreSession();
+  Future<void> sendPasswordResetEmail(String email);
 
   Future<void> signOut();
 }

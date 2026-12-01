@@ -7,13 +7,16 @@ import '../../../../core/constant/app_text_styles.dart';
 import '../screens/signup_screen.dart';
 import 'auth_button.dart';
 import 'auth_footer.dart';
+import 'login_form/forgot_password_dialog.dart';
 
 class LoginForm extends StatefulWidget {
   final Future<bool> Function(String email, String password) onLoginPressed;
+  final Future<void> Function(String email) onPasswordResetPressed;
 
   const LoginForm({
     super.key,
     required this.onLoginPressed,
+    required this.onPasswordResetPressed,
   });
 
   @override
@@ -220,8 +223,18 @@ class _LoginFormState extends State<LoginForm> {
                   ),
                 ),
               ),
+              //Forget btn
               TextButton(
-                onPressed: () {},
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (dialogContext) {
+                      return ForgotPasswordDialog(
+                        onSubmit: widget.onPasswordResetPressed,
+                      );
+                    },
+                  );
+                },
                 child: Text(
                   'Forgot Password?',
                   style: AppTypography.actionText.copyWith(
@@ -229,6 +242,7 @@ class _LoginFormState extends State<LoginForm> {
                   ),
                 ),
               ),
+
             ],
           ),
 

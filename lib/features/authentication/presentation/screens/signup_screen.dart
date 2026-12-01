@@ -62,6 +62,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           // Login screen-e fire jawar jonno
           Navigator.pop(context);
         },
+
         onSignupSubmitted: (name, identifier, password) async {
           await ref.read(authControllerProvider.notifier).signup(
             name: name,
@@ -69,8 +70,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             password: password,
           );
 
-          // signup সফল হলে true, error হলে false
-          return !ref.read(authControllerProvider).hasError;
+          final signupState = ref.read(authControllerProvider);
+
+          return signupState.hasValue && !signupState.hasError;
         },
       ),
     );

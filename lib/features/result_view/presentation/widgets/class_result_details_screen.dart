@@ -7,12 +7,14 @@ import 'package:result_management_system/core/constant/app_colors.dart';
 import 'package:result_management_system/core/constant/app_spacing.dart';
 import 'package:result_management_system/core/constant/app_text_styles.dart';
 import 'package:result_management_system/features/examination/providers/examination_providers.dart';
+import 'package:result_management_system/features/result_view/presentation/widgets/result_card/student_result_screen.dart';
 import 'package:result_management_system/shared/widgets/app_bar.dart';
 
 import '../../../../shared/widgets/section_heading.dart';
 import '../../../institution/presentation/widgets/institution_form_dialog.dart';
 import '../../../institution/providers/institution_providers.dart';
 import '../../services/class_result_pdf_builder.dart';
+
 import '../providers/admin_result_providers.dart';
 import 'class_result_table.dart';
 import 'result_export/class_result_actions.dart';
@@ -184,7 +186,18 @@ class ClassResultDetailsScreen extends ConsumerWidget {
                 )
                     : ClassResultTable(
                   subjects: detail.subjects,
+                  //Individual Student detail page
+
                   rows: detail.rows,
+                  onStudentTap: (studentId) => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => StudentResultScreen(
+                        classId: classId,
+                        className: className,
+                        studentId: studentId,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],

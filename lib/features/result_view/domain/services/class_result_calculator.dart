@@ -1,4 +1,3 @@
-
 import 'package:result_management_system/features/action_management/screen/marks_grade_management/grade_calculation/domain/models/grade_scale.dart';
 
 import '../../../action_management/screen/result_approval&mark_entry/domain/models/class_result_sheet.dart';
@@ -65,11 +64,12 @@ abstract final class ClassResultCalculator {
           gpa: results[i].gpa,
           grade: results[i].grade,
           merit: meritByIndex[i],
+          subjectResults: results[i].subjectResults,
         ),
     ];
   }
 
-  /// Pass/fail, GPA and letter grade of one student.
+  /// Pass/fail, GPA, letter grade and per-subject grades of one student.
   ///
   /// A missing mark counts as 0: published results are complete, so this
   /// only guards against bad data instead of crashing.
@@ -79,6 +79,7 @@ abstract final class ClassResultCalculator {
   bool passed,
   double gpa,
   String grade,
+  Map<int, SubjectResult> subjectResults,
   }) _evaluate(
       StudentClassResult student,
       List<ResultSubject> subjects,
@@ -86,6 +87,8 @@ abstract final class ClassResultCalculator {
       List<GradeScale> scales,
       ) {
     final total = student.totalMarks ?? 0;
+    final subjectResults =
+    _subjectResultsOf(student, subjects, passPercent, scales);
 
     // Why: any failed subject forces GPA 0.00, so no averaging is needed.
     if (!_passesAll(student, subjects, passPercent)) {
@@ -95,27 +98,53 @@ abstract final class ClassResultCalculator {
       passed: false,
       gpa: 0.0,
       grade: _letterFor(0, scales),
+      subjectResults: subjectResults,
       );
     }
 
-    var pointSum = 0.0;
-    var counted = 0;
-    for (final subject in subjects) {
-      final full = subject.fullMarks;
-      if (full <= 0) continue;
-      final obtained = student.markFor(subject.classSubjectId).total ?? 0;
-      pointSum += _pointFor(obtained * 100 / full, scales);
-      counted++;
-    }
-
-    final gpa = counted == 0 ? 0.0 : pointSum / counted;
+    // Why: the GPA reuses the per-subject points, so the result card and the
+    // GPA can never disagree.
+    final points = [
+      for (final result in subjectResults.values) result.point,
+    ];
+    final gpa = points.isEmpty
+        ? 0.0
+        : points.reduce((a, b) => a + b) / points.length;
     return (
     student: student,
     total: total,
     passed: true,
     gpa: gpa,
     grade: _letterFor(gpa, scales),
+    subjectResults: subjectResults,
     );
+  }
+
+  /// Grade, point and pass flag of every subject of one student.
+  ///
+  /// Subjects without full marks are skipped, matching [_passesAll]. The pass
+  /// check is the same `percent < passPercent` rule, so a subject marked
+  /// failed here is exactly one that fails the student overall.
+  static Map<int, SubjectResult> _subjectResultsOf(
+      StudentClassResult student,
+      List<ResultSubject> subjects,
+      num passPercent,
+      List<GradeScale> scales,
+      ) {
+    final results = <int, SubjectResult>{};
+    for (final subject in subjects) {
+      final full = subject.fullMarks;
+      if (full <= 0) continue;
+      final obtained = student.markFor(subject.classSubjectId).total ?? 0;
+      final percent = obtained * 100 / full;
+      final point = _pointFor(percent, scales);
+      results[subject.classSubjectId] = SubjectResult(
+        grade: _letterFor(point, scales),
+        point: point,
+        passed: percent >= passPercent,
+      );
+    }
+    return results;
   }
 
   static bool _passesAll(

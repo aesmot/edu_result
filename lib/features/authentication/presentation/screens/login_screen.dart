@@ -45,7 +45,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
 
     return LoginBackground(
-      title: ' হাজী গোয়েজ উদ্দিন মহিলা ফাজিল (ডিগ্রি) মাদ্রাসা',
+      title: ' হাজী গয়েজ উদ্দিন মহিলা ফাজিল (ডিগ্রি) মাদ্রাসা',
       child: LoginForm(
         onLoginPressed: (email, password) async {
           await ref.read(authControllerProvider.notifier).login(
@@ -53,8 +53,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             password: password,
           );
 
-          // কন্ট্রোলারে কোনো error না থাকলে success = true রিটার্ন করবে
           return !ref.read(authControllerProvider).hasError;
+        },
+
+        onPasswordResetPressed: (email) async {
+          await ref
+              .read(authControllerProvider.notifier)
+              .sendPasswordResetEmail(email);
         },
       ),
     );
