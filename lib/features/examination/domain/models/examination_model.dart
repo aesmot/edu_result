@@ -18,10 +18,6 @@ class ExaminationModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'academic_year': academicYear,
-    };
+    return {'id': id, 'name': name, 'academic_year': academicYear};
   }
 }

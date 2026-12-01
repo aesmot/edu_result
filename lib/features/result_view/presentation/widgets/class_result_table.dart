@@ -20,10 +20,15 @@ class ClassResultTable extends StatefulWidget {
     super.key,
     required this.subjects,
     required this.rows,
+    this.onStudentTap,
   });
 
   final List<ResultSubject> subjects;
   final List<StudentResultRow> rows;
+
+  /// Called with the student's id when a student name is tapped; names are
+  /// not clickable when this is `null`.
+  final ValueChanged<int>? onStudentTap;
 
   @override
   State<ClassResultTable> createState() => _ClassResultTableState();
@@ -91,10 +96,19 @@ class _ClassResultTableState extends State<ClassResultTable> {
                         child: ListView.builder(
                           primary: false,
                           itemCount: widget.rows.length,
-                          itemBuilder: (context, index) => ResultTableRow(
-                            row: widget.rows[index],
-                            subjects: widget.subjects,
-                          ),
+                          itemBuilder: (context, index) {
+                            final row = widget.rows[index];
+                            final onTap = widget.onStudentTap;
+                            return ResultTableRow(
+                              row: row,
+                              subjects: widget.subjects,
+                              // Why: `onTap` is copied to a local so Dart can
+                              // null-check it; a widget field cannot be promoted.
+                              onNameTap: onTap == null
+                                  ? null
+                                  : () => onTap(row.student.studentId),
+                            );
+                          },
                         ),
                       ),
                     ],

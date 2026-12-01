@@ -47,7 +47,7 @@ class ResultCardBody extends StatelessWidget {
             builder: (context, constraints) {
               final header = ResultCardHeader(
                 institution: institution,
-                examLabel: '${data.examName} (${data.academicYear})',
+                examLabel: data.examLabel,
               );
               if (constraints.maxWidth < AppBreakpoints.compact) {
                 return Column(

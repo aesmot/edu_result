@@ -4,11 +4,11 @@ import 'package:result_management_system/core/constant/app_colors.dart';
 import 'package:result_management_system/core/constant/app_spacing.dart';
 import 'package:result_management_system/core/constant/app_text_styles.dart';
 import 'package:result_management_system/features/examination/providers/examination_providers.dart';
-import 'package:result_management_system/shared/widgets/app_bar.dart';
-import 'package:result_management_system/features/institution/domain/models/institution_info.dart';
 import 'package:result_management_system/features/institution/domain/models/institution_info.dart';
 import 'package:result_management_system/features/institution/providers/institution_providers.dart';
-
+import 'package:result_management_system/features/result_view/presentation/widgets/result_card/result_card_body.dart';
+import 'package:result_management_system/features/result_view/presentation/widgets/result_card/result_card_nav_bar.dart';
+import 'package:result_management_system/shared/widgets/app_bar.dart';
 
 import '../../../domain/models/class_result_summary.dart';
 import '../../../domain/services/result_card_builder.dart';
@@ -46,13 +46,18 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
     final detailAsync = ref.watch(classResultDetailProvider(widget.classId));
     final institution = ref.watch(institutionProvider).value;
 
-    // --- Selected examination (name and year are shown separately) ---
+    // --- Selected examination ---
     final examId = ref.watch(adminResultExamIdProvider);
     final matches = ref
         .watch(examinationsProvider)
         .value
         ?.where((exam) => exam.id == examId);
     final exam = (matches == null || matches.isEmpty) ? null : matches.first;
+
+    // Why: the card header shows name and year as one label, e.g.
+    // "Annual Exam (2026)"; empty until the examination list has loaded.
+    final examLabel =
+    exam == null ? '' : '${exam.name} (${exam.academicYear})';
 
     return Scaffold(
       appBar: UserAppBar(),
@@ -79,8 +84,7 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
                 data: (detail) => _buildCard(
                   detail,
                   institution: institution,
-                  examName: exam?.name ?? '',
-                  academicYear: '${exam?.academicYear ?? ''}',
+                  examLabel: examLabel,
                 ),
               ),
             ),
@@ -93,15 +97,13 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
   Widget _buildCard(
       ClassResultDetail detail, {
         required InstitutionInfo? institution,
-        required String examName,
-        required String academicYear,
+        required String examLabel,
       }) {
     final data = ResultCardBuilder.build(
       detail,
       studentId: _studentId,
       className: widget.className,
-      examName: examName,
-      academicYear: academicYear,
+      examLabel: examLabel,
     );
     // Why: the class result can reload (for example after a grade scale
     // edit), so the student may no longer be in it.

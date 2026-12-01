@@ -107,9 +107,8 @@ class ExaminationDropdown extends ConsumerWidget {
               );
             }
 
-            final validSelectedId = examinations.any(
-                  (exam) => exam.id == selectedExaminationId,
-            )
+            final validSelectedId =
+                examinations.any((exam) => exam.id == selectedExaminationId)
                 ? selectedExaminationId
                 : null;
 
