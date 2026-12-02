@@ -11,8 +11,10 @@ class ResultCardNavBar extends StatelessWidget {
     super.key,
     required this.position,
     required this.total,
+
     this.onPrevious,
     this.onNext,
+    this.onPrint,
   });
 
   /// 1-based position of the shown student.
@@ -23,6 +25,7 @@ class ResultCardNavBar extends StatelessWidget {
 
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
+  final VoidCallback? onPrint;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +48,7 @@ class ResultCardNavBar extends StatelessWidget {
         ),
         const Spacer(),
         OutlinedButton.icon(
-          onPressed: null,
+          onPressed: onPrint,
           icon: const Icon(Icons.print_rounded),
           label: const Text('Print'),
         ),

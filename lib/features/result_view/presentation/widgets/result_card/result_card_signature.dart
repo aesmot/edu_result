@@ -20,10 +20,12 @@ class ResultCardSignature extends StatelessWidget {
 
     return Padding(
       // Why: the gap above the line is the room left for the actual signature.
-      padding: const EdgeInsets.only(top: AppSpacing.xxl),
+      padding: const EdgeInsets.only(top: AppSpacing.xxl+ AppSpacing.lg),
       child: Row(
+
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+
           const Expanded(child: _SignatureSlot(title: 'Class Teacher')),
           const Expanded(child: _SignatureSlot(title: 'Head of Exam Dept.')),
           Expanded(

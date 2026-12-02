@@ -78,11 +78,11 @@ class ResultCardBody extends StatelessWidget {
             className: data.className,
             roll: student.roll,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.md+ AppSpacing.lg),
 
           // --- Marks ---
           ResultCardMarksTable(data: data),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.md+ AppSpacing.lg),
 
           // --- Summary and signatures ---
           ResultCardSummary(data: data),

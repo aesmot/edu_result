@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
 import 'package:result_management_system/core/constant/app_colors.dart';
 import 'package:result_management_system/core/constant/app_spacing.dart';
 import 'package:result_management_system/core/constant/app_text_styles.dart';
+import 'package:result_management_system/features/action_management/screen/marks_grade_management/grade_calculation/providers/grade_scale_provider.dart';
 import 'package:result_management_system/features/examination/providers/examination_providers.dart';
 import 'package:result_management_system/features/institution/domain/models/institution_info.dart';
+import 'package:result_management_system/features/institution/presentation/widgets/institution_form_dialog.dart';
 import 'package:result_management_system/features/institution/providers/institution_providers.dart';
+import 'package:result_management_system/features/result_view/domain/models/result_card_data.dart';
 import 'package:result_management_system/features/result_view/presentation/widgets/result_card/result_card_body.dart';
 import 'package:result_management_system/features/result_view/presentation/widgets/result_card/result_card_nav_bar.dart';
+import 'package:result_management_system/features/result_view/services/result_card_pdf_builder.dart';
 import 'package:result_management_system/shared/widgets/app_bar.dart';
 
 import '../../../domain/models/class_result_summary.dart';
@@ -40,6 +46,58 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
   late int _studentId = widget.studentId;
 
   void _show(int studentId) => setState(() => _studentId = studentId);
+
+  /// Longest we wait for the saved institution details before showing an error.
+  static const Duration _fetchTimeout = Duration(seconds: 10);
+
+  /// Builds the PDF of the shown card and opens the system print dialog.
+  ///
+  /// The header needs the institution details, so the setup form opens first
+  /// when an admin has not saved them yet.
+  Future<void> _print(ResultCardData data) async {
+    // Captured before the awaits so errors are always shown, even if the
+    // widget rebuilds while the PDF is being prepared.
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      var institution = await ref
+          .read(institutionProvider.future)
+          .timeout(_fetchTimeout);
+      if (!mounted) return;
+
+      if (institution == null) {
+        await InstitutionFormDialog.show(context, initial: null);
+        if (!mounted) return;
+        institution = ref.read(institutionProvider).value;
+        if (institution == null) return; // Form was cancelled.
+      }
+
+      final gradeScales = await ref.read(gradeScaleProvider.future);
+      if (!mounted) return;
+
+      // Non-null copy: `institution` is reassigned above, so the closure
+      // below must not capture the nullable variable.
+      final resolvedInstitution = institution;
+      await Printing.layoutPdf(
+        name: 'Result_${data.className}_${data.row.student.roll}',
+        format: PdfPageFormat.a4,
+        onLayout: (_) => ResultCardPdfBuilder.build(
+          institution: resolvedInstitution,
+          data: data,
+          gradeScales: gradeScales,
+        ),
+      );
+    } catch (error) {
+      // Why: a failed institution load stays cached in the provider; reset it
+      // so the next tap fetches again instead of replaying the old error.
+      if (mounted) ref.invalidate(institutionProvider);
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(content: Text('PDF তৈরি করা যায়নি: $error')),
+        );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +188,7 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
           onNext: index < rows.length - 1
               ? () => _show(rows[index + 1].student.studentId)
               : null,
+          onPrint: () => _print(data),
         ),
         const SizedBox(height: AppSpacing.sm),
 

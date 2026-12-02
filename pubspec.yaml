@@ -19,7 +19,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   pdf: ^3.11.1
   printing: ^5.13.2
-  archive: ^3.6.1
+  bangla_pdf: ^1.1.1
 
 
   # State Management (Latest Riverpod v3)
@@ -43,6 +43,7 @@ dependencies:
 
 
 
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -51,12 +52,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 # The following section is specific to Flutter packages.
-flutter:
 
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
+flutter:
   uses-material-design: true
 
-
-
+  assets:
+    - assets/fonts/
