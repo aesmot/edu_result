@@ -21,7 +21,7 @@ class TeacherListItem extends StatelessWidget {
     final displayEmail = (email != null && email!.trim().isNotEmpty)
         ? email!.trim()
         : 'No email';
-    final initial = displayName[0].toUpperCase();
+
 
     return SingleChildScrollView(
       child: Container(

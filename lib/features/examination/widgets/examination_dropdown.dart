@@ -113,7 +113,7 @@ class ExaminationDropdown extends ConsumerWidget {
                 : null;
 
             return DropdownButtonFormField<String>(
-              value: validSelectedId,
+              initialValue: validSelectedId,
               isExpanded: true,
               borderRadius: BorderRadius.circular(12),
               dropdownColor: AppColors.cardBackground,

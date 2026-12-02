@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:result_management_system/features/action_management/screen/marks_grade_management/widgets/subject_Item_card.dart';
+import 'package:result_management_system/features/action_management/screen/marks_grade_management/widgets/subject_item_card.dart';
 import 'package:result_management_system/shared/widgets/app_bar.dart';
 
 import '../../../../subject/domain/models/class_subjects.dart';

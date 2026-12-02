@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:result_management_system/core/constant/app_colors.dart';
-import 'package:result_management_system/features/action_management/screen/result_approval&mark_entry/domain/models/class_result_sheet.dart';
+import 'package:result_management_system/features/action_management/screen/result_approval_mark_entry/domain/models/class_result_sheet.dart';
 
 import '../../domain/models/class_result_summary.dart';
 import 'result_table_cell.dart';

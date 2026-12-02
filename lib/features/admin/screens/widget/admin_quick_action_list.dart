@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../action_management/screen/assign_subject_class_manage/assign_subject_class_manage_screen.dart';
 import '../../../action_management/screen/marks_grade_management/screens/class_wise_mark_management_screen.dart';
-import '../../../action_management/screen/result_approval&mark_entry/result_approval_mark_entry_screen.dart';
+import '../../../action_management/screen/result_approval_mark_entry/result_approval_mark_entry_screen.dart';
 import '../../../action_management/widget/teacher_list_screen.dart';
 
 class AdminQuickActionsSection extends StatelessWidget {

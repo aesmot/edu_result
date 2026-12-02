@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:result_management_system/shared/widgets/app_bar.dart';
 
-import '../../../teacher/dashboard/provider/teacher_class_provider.dart';
 import '../providers/selected_class_subject_provider.dart';
 import '../widgets/exam_performance_card.dart';
 import '../widgets/teacher_result_list_table.dart';
@@ -38,8 +37,8 @@ class _TeacherResultScreenState extends ConsumerState<TeacherResultScreen> {
     final selectedSubjectName = ref.watch(selectedSubjectNameProvider);
 
     // যদি প্রোভাইডারে নাম থাকে তবে সেটা দেখাবে, আর যদি সরাসরিConstructor থেকে আসে সেটাও হ্যান্ডেল করবে
-    final displayClassName = selectedClassName ?? widget.className ?? 'ক্লাস সিলেক্ট করা নেই';
-    final displaySubjectName = selectedSubjectName ?? widget.subjectName ?? 'বিষয় সিলেক্ট করা নেই';
+    //final displayClassName = selectedClassName ?? widget.className ?? 'ক্লাস সিলেক্ট করা নেই';
+    //final displaySubjectName = selectedSubjectName ?? widget.subjectName ?? 'বিষয় সিলেক্ট করা নেই';
 
     return Scaffold(
       appBar: UserAppBar(),

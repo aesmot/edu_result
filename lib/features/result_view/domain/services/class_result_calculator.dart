@@ -1,6 +1,6 @@
 import 'package:result_management_system/features/action_management/screen/marks_grade_management/grade_calculation/domain/models/grade_scale.dart';
 
-import '../../../action_management/screen/result_approval&mark_entry/domain/models/class_result_sheet.dart';
+import '../../../action_management/screen/result_approval_mark_entry/domain/models/class_result_sheet.dart';
 import '../models/class_result_summary.dart';
 
 /// Pure pass/fail, GPA and merit rules for a class. No Flutter or Supabase

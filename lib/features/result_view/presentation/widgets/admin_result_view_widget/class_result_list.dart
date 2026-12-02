@@ -4,13 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:result_management_system/core/constant/app_colors.dart';
 import 'package:result_management_system/core/constant/app_spacing.dart';
 import 'package:result_management_system/core/constant/app_text_styles.dart';
-import 'package:result_management_system/shared/widgets/app_bar.dart';
 
 import '../../../../subject/providers/admin_subject_provider.dart';
 import '../../providers/admin_result_providers.dart';
 import '../../screens/class_result_summary_card.dart';
 import '../class_result_details_screen.dart';
-import '../teacher_result_list_table.dart';
 
 /// Shows every class (Class 10 → Class 1) with its real result statistics
 /// for the examination selected above.

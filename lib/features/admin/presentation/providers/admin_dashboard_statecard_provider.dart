@@ -9,7 +9,7 @@ final adminDashboardRepositoryProvider = Provider<AdminDashboardRepository>((ref
 });
 
 // ২. আপনার দেওয়া নামানুসারে ড্যাশবোর্ড স্টেট কার্ডের ফিউচার প্রোভাইডার
-final admin_dashboard_statecard_provider = FutureProvider<AdminDashboardStatsModel>((ref) async {
+final adminDashboardStatecardProvider = FutureProvider<AdminDashboardStatsModel>((ref) async {
   final repository = ref.watch(adminDashboardRepositoryProvider);
   return repository.fetchDashboardStats();
 });

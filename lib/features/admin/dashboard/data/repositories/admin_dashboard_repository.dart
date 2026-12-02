@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../domain/models/admin_dashboard_stats_model.dart';
 
@@ -22,7 +23,7 @@ class AdminDashboardRepository {
         totalExaminations: (examsData as List).length,
       );
     } catch (e) {
-      print('=== SUPABASE DASHBOARD ERROR: $e ===');
+      debugPrint('Admin Dashboard Error: $e');
       throw Exception('ড্যাশবোর্ড ডাটা আনতে সমস্যা হয়েছে: $e');
     }
   }

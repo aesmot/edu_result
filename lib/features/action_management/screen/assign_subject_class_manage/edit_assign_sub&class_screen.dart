@@ -207,7 +207,7 @@ class _EditAssignSubClassScreenState
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
         DropdownButtonFormField<int>(
-          value: _selectedClassId,
+          initialValue: _selectedClassId,
           hint: const Text('ক্লাস বাছুন'),
           decoration: const InputDecoration(border: OutlineInputBorder()),
           items: [
@@ -226,7 +226,7 @@ class _EditAssignSubClassScreenState
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
-          value: _selectedSubjectId,
+          initialValue: _selectedSubjectId,
           hint: Text(_selectedClassId == null
               ? 'আগে ক্লাস বাছুন'
               : availableSubjects.isEmpty

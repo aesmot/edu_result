@@ -1,3 +1,5 @@
+
+import 'package:bangla_pdf/bangla_pdf.dart' as bp;
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../../institution/domain/models/institution_info.dart';
@@ -12,15 +14,12 @@ class PdfHeaderSection {
     required String examLabel,
     required String className,
   }) {
-    // Why the full-width SizedBox: a PDF Column only grows to its widest
-    // child, so without it the whole block sticks to the left edge instead
-    // of centering above the table.
     return pw.SizedBox(
       width: double.infinity,
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.center,
         children: [
-          pw.Text(
+          bp.Text(
             institution.name,
             style: pw.TextStyle(
               fontWeight: pw.FontWeight.bold,
@@ -29,13 +28,15 @@ class PdfHeaderSection {
             textAlign: pw.TextAlign.center,
           ),
           pw.SizedBox(height: PdfLayout.cellPaddingV),
-          pw.Text(
+          bp.Text(
             institution.address,
-            style: const pw.TextStyle(fontSize: PdfLayout.addressFontSize),
+            style: const pw.TextStyle(
+              fontSize: PdfLayout.addressFontSize,
+            ),
             textAlign: pw.TextAlign.center,
           ),
           pw.SizedBox(height: PdfLayout.sectionGap / 2),
-          pw.Text(
+          bp.Text(
             'Result Sheet  |  $examLabel  |  $className',
             style: pw.TextStyle(
               fontWeight: pw.FontWeight.bold,

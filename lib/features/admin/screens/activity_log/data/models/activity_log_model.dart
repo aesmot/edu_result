@@ -6,13 +6,13 @@ class ActivityLogModel extends ActivityLog {
     required super.actionType,
     required super.description,
     required super.createdAt,
-    required String status, // <--- এভাবে লিখুন
+    required super.status, // <--- এভাবে লিখুন
     super.actorId,
     super.actorName,
     super.entityType,
     super.entityId,
     super.metadata,
-  }) : super(status: status); // <--- সুপার কন্সট্রাক্টরে পাস করুন
+  }); // <--- সুপার কন্সট্রাক্টরে পাস করুন
 
   factory ActivityLogModel.fromJson(Map<String, dynamic> json) {
     return ActivityLogModel(

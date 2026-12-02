@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:result_management_system/features/admin/screens/admin_screen_statusCard.dart';
+import 'package:result_management_system/features/admin/screens/admin_screen_status_card.dart';
 import 'package:result_management_system/features/admin/screens/recent_acitivity_list.dart';
 import 'package:result_management_system/features/admin/screens/widget/admin_quick_action_list.dart';
-import '../../../core/widgets/app_bg.dart';
 import '../../../shared/widgets/app_bar.dart';
-import '../../../shared/widgets/bottom_nav_bar.dart';
 import '../../../shared/widgets/sectionTitle/icon_section_title.dart';
-import '../../result_view/presentation/widgets/exam_performance_card.dart';
 
 class AdminScreen extends StatelessWidget {
   const AdminScreen({super.key});

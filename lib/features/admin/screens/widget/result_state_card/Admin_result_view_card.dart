@@ -1,7 +1,6 @@
 
 
 // ছোট উইজেট হিসেবে ব্যবহারের জন্য একটি কম্পোনেন্ট
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class AdminResultViewCard extends StatelessWidget {

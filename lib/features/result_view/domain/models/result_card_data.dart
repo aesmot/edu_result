@@ -1,4 +1,4 @@
-import '../../../action_management/screen/result_approval&mark_entry/domain/models/class_result_sheet.dart';
+import '../../../action_management/screen/result_approval_mark_entry/domain/models/class_result_sheet.dart';
 import 'class_result_summary.dart';
 
 /// One subject line of the result card.

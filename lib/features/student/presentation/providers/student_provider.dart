@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../data/models/student_model.dart';
-import '../../data/repositories/student_repository_impl.dart';
 import '../../domain/repositories/student_repository.dart';
 
 // Supabase Repository Provider

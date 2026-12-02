@@ -3,13 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:result_management_system/core/constant/app_colors.dart';
 import 'package:result_management_system/core/constant/app_spacing.dart';
 import 'package:result_management_system/core/constant/app_text_styles.dart';
-import 'package:result_management_system/features/action_management/screen/result_approval&mark_entry/widget/mark_entry_table/result_sheet_table.dart';
 import 'package:result_management_system/shared/widgets/app_bar.dart';
 import 'widget/result_sheet_section.dart';
 
 import 'providers/result_filter_provider.dart';
-import 'providers/result_provider.dart';
-import 'widget/result_approve_card.dart';
 import 'widget/result_card.dart';
 import 'widget/result_class_dropdown.dart';
 import 'widget/result_exam_dropdown.dart';

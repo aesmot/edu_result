@@ -1,5 +1,5 @@
-import '../../../action_management/screen/result_approval&mark_entry/domain/models/class_result_sheet.dart';
-import '../../../action_management/screen/result_approval&mark_entry/domain/models/result_publish_status.dart';
+import '../../../action_management/screen/result_approval_mark_entry/domain/models/class_result_sheet.dart';
+import '../../../action_management/screen/result_approval_mark_entry/domain/models/result_publish_status.dart';
 
 /// Pass/fail statistics of one class for one examination.
 class ClassResultSummary {

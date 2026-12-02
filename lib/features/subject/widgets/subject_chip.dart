@@ -8,7 +8,7 @@ class SubjectChip extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onDelete;
 
-  const SubjectChip({
+  const SubjectChip({super.key, 
   required this.name,
   required this.isSelected,
   required this.onTap,

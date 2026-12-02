@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:result_management_system/features/action_management/screen/marks_grade_management/grade_calculation/domain/services/grade_scale_validator.dart';
 import 'package:result_management_system/features/action_management/screen/marks_grade_management/grade_calculation/providers/grade_scale_provider.dart';
-import 'package:result_management_system/features/action_management/screen/result_approval&mark_entry/domain/models/result_publish_status.dart';
-import 'package:result_management_system/features/action_management/screen/result_approval&mark_entry/providers/result_provider.dart';
+import 'package:result_management_system/features/action_management/screen/result_approval_mark_entry/domain/models/result_publish_status.dart';
+import 'package:result_management_system/features/action_management/screen/result_approval_mark_entry/providers/result_provider.dart';
 
 import '../../domain/models/class_result_summary.dart';
 import '../../domain/services/class_result_calculator.dart';

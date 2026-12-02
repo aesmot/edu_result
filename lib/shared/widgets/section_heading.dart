@@ -7,7 +7,7 @@ class SectionHeading extends StatelessWidget {
   final String title;
   final IconData icon;
 
-  const SectionHeading({
+  const SectionHeading({super.key, 
     required this.title,
     required this.icon,
   });

@@ -2,13 +2,12 @@
 
 
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/constant/app_colors.dart';
 
 class ActivityItem extends StatelessWidget {
-  const ActivityItem({
+  const ActivityItem({super.key, 
     //required this.title,
     required this.actorName,
     required this.description,
@@ -33,7 +32,7 @@ class ActivityItem extends StatelessWidget {
           height: 42,
           width: 42,
           decoration: BoxDecoration(
-            color: color.withOpacity(0.12),
+            color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, color: color, size: 21),
@@ -44,15 +43,6 @@ class ActivityItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /*
-              Text(
-                title,
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),*/
               const SizedBox(height: 4),
               Text(
                 description,

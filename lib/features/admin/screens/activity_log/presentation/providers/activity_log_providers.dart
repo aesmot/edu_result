@@ -5,7 +5,6 @@ import '../../data/datasources/activity_log_remote_data_source.dart';
 import '../../data/repositories/activity_log_repository.dart';
 import '../../data/repositories/activity_log_repository_impl.dart';
 import '../../domain/entities/activity_log.dart';
-import '../../domain/repositories/activity_log_repository.dart';
 
 /// Repository toiri kore (auth_providers.dart-er moto).
 final activityLogRepositoryProvider = Provider<ActivityLogRepository>((ref) {

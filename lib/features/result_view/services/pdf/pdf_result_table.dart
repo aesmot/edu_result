@@ -1,3 +1,5 @@
+
+import 'package:bangla_pdf/bangla_pdf.dart' as bp;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -6,9 +8,6 @@ import 'pdf_layout.dart';
 import 'pdf_text_format.dart';
 
 /// Student-wise result table: one row per student, one column per subject.
-///
-/// Built cell by cell (not with `fromTextArray`) so every cell controls its
-/// own alignment, including each line of a two-line heading.
 class PdfResultTable {
   PdfResultTable._();
 
@@ -18,18 +17,18 @@ class PdfResultTable {
         color: PdfColors.grey600,
         width: PdfLayout.borderWidth,
       ),
-      // Only the roll column is fixed. Every other column keeps the default
-      // intrinsic width, so name and subject columns fit their own content.
       columnWidths: {
         0: const pw.FixedColumnWidth(PdfLayout.rollColumnWidth),
       },
       tableWidth: pw.TableWidth.min,
       defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
-      children: [_headerRow(detail), ..._bodyRows(detail)],
+      children: [
+        _headerRow(detail),
+        ..._bodyRows(detail),
+      ],
     );
   }
 
-  // --- Heading row ---
   static pw.TableRow _headerRow(ClassResultDetail detail) {
     final headings = <String>[
       'Roll',
@@ -44,14 +43,17 @@ class PdfResultTable {
     ];
 
     return pw.TableRow(
-      // Repeats the heading on every page when the table spans several.
       repeat: true,
-      decoration: const pw.BoxDecoration(color: PdfColors.grey300),
-      children: [for (final heading in headings) _cell(heading, bold: true)],
+      decoration: const pw.BoxDecoration(
+        color: PdfColors.grey300,
+      ),
+      children: [
+        for (final heading in headings)
+          _cell(heading, bold: true),
+      ],
     );
   }
 
-  // --- Student rows ---
   static List<pw.TableRow> _bodyRows(ClassResultDetail detail) {
     return [
       for (final row in detail.rows)
@@ -79,8 +81,6 @@ class PdfResultTable {
     ];
   }
 
-  /// One table cell. [alignment] moves the text block inside the cell, while
-  /// [textAlign] aligns the lines of a multi-line text against each other.
   static pw.Widget _cell(
       String text, {
         bool bold = false,
@@ -93,12 +93,14 @@ class PdfResultTable {
         horizontal: PdfLayout.cellPaddingH,
         vertical: PdfLayout.cellPaddingV,
       ),
-      child: pw.Text(
+      child: bp.Text(
         text,
         textAlign: textAlign,
         style: pw.TextStyle(
           fontSize: PdfLayout.bodyFontSize,
-          fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+          fontWeight: bold
+              ? pw.FontWeight.bold
+              : pw.FontWeight.normal,
         ),
       ),
     );

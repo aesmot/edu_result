@@ -1,13 +1,12 @@
 
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class ClassBadge extends StatelessWidget {
   final String className;
   final int count;
 
-  const ClassBadge({required this.className, required this.count});
+  const ClassBadge({super.key, required this.className, required this.count});
 
   @override
   Widget build(BuildContext context) {

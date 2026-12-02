@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:result_management_system/features/admin/screens/widget/result_state_card/Admin_result_view_card.dart';
 import '../../../core/constant/app_colors.dart';
 import '../../result_view/presentation/screens/admin_result_screen.dart';
 import '../../subject/screens/admin_classwise_subject_list.dart';
@@ -23,7 +22,7 @@ class _AdminDashboardStatusGridState
 
   @override
   Widget build(BuildContext context) {
-    final statsAsync = ref.watch(admin_dashboard_statecard_provider);
+    final statsAsync = ref.watch(adminDashboardStatecardProvider);
 
     return statsAsync.when(
       loading: () => const SizedBox(

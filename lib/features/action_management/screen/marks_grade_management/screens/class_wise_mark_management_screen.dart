@@ -15,7 +15,7 @@ class ClassWiseMarkManagementScreen extends StatefulWidget {
 
 class _ClassWiseMarkManagementScreenState
     extends State<ClassWiseMarkManagementScreen> {
-  String _selectedMode = 'mark';
+  final String _selectedMode = 'mark';
 
   @override
   Widget build(BuildContext context) {

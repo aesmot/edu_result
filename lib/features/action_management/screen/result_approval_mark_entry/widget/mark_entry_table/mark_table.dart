@@ -1,10 +1,9 @@
 
 
 import 'package:flutter/material.dart';
-import 'package:result_management_system/features/action_management/screen/result_approval&mark_entry/widget/mark_entry_table/student_row.dart';
-import 'package:result_management_system/features/action_management/screen/result_approval&mark_entry/widget/mark_entry_table/table_header.dart';
+import 'package:result_management_system/features/action_management/screen/result_approval_mark_entry/widget/mark_entry_table/student_row.dart';
+import 'package:result_management_system/features/action_management/screen/result_approval_mark_entry/widget/mark_entry_table/table_header.dart';
 
-import '../../../../../mark_entry/presentation/widgets/mark_entry_table_header.dart';
 
 class MarkTable extends StatelessWidget {
   const MarkTable({super.key});

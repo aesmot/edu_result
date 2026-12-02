@@ -104,7 +104,7 @@ class RecentActivitiesList extends ConsumerWidget {
       ),
     );
   }
-
+/*
   String _formatAction(String action) {
     const titles = {
       'teacher_signup': 'New Teacher Signup',
@@ -126,7 +126,7 @@ class RecentActivitiesList extends ConsumerWidget {
           return '${word[0].toUpperCase()}${word.substring(1)}';
         }).join(' ');
   }
-
+*/
   IconData _getActivityIcon(String action) {
     if (action.contains('teacher')) return Icons.person_outline_rounded;
     if (action.contains('mark')) return Icons.edit_note_outlined;
