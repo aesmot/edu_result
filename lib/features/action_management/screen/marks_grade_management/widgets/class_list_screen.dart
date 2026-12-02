@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:result_management_system/core/constant/app_colors.dart';
 
 import '../../../../subject/providers/admin_subject_provider.dart'; // path মিলিয়ে নিন
-import 'SubjectListScreen.dart';
+import 'subject_list_screen.dart';
 
 class ClassListScreen extends ConsumerWidget {
   const ClassListScreen({super.key});

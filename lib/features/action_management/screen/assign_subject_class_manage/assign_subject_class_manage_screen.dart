@@ -4,9 +4,9 @@ import 'package:result_management_system/features/action_management/screen/assig
 import 'package:result_management_system/features/action_management/screen/assign_subject_class_manage/providers/teacher_with_assignments_provider.dart';
 import 'package:result_management_system/shared/widgets/app_bar.dart';
 
-import 'assigned_card_Item.dart';
+import 'assigned_card_item.dart';
 import 'domain/models/teacher_with_assigned_class.dart';
-import 'edit_assign_sub&class_screen.dart';
+import 'edit_assign_sub_class_screen.dart';
 
 ////
 

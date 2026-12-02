@@ -55,9 +55,18 @@ class GradeScaleNotifier extends AsyncNotifier<List<GradeScale>> {
   }
 
   /// Reloads the list, keeping the previous data visible while loading.
+  /// Reloads grade scales without hiding the currently visible data.
   Future<void> refreshGrades() async {
-    state = const AsyncLoading<List<GradeScale>>().copyWithPrevious(state);
-    state = await AsyncValue.guard(_repository.getGradeScales);
+    try {
+      final fresh = await _repository.getGradeScales();
+
+      if (!ref.mounted) return;
+
+      state = AsyncData(fresh);
+    } catch (_) {
+      // Keep the previous data visible if refresh fails.
+      rethrow;
+    }
   }
 
   Future<void> _syncFromServer() async {

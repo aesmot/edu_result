@@ -1,8 +1,11 @@
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'package:result_management_system/features/teacher/model/teacher_model.dart';
 
-// শুধু approved শিক্ষকদের তালিকা আনার প্রোভাইডার
+// Provides a list of approved teachers.
 final teacherListProvider =
 FutureProvider.autoDispose<List<StaffModel>>((ref) async {
   final supabase = Supabase.instance.client;
@@ -17,7 +20,7 @@ FutureProvider.autoDispose<List<StaffModel>>((ref) async {
   return response.map((json) => StaffModel.fromJson(json)).toList();
 });
 
-// শিক্ষক যুক্ত করার Notifier Class
+// Handles teacher creation.
 class TeacherNotifier extends Notifier<void> {
   @override
   void build() {}
@@ -31,8 +34,8 @@ class TeacherNotifier extends Notifier<void> {
       ref.invalidate(teacherListProvider);
       return true;
     } catch (e, stackTrace) {
-      print('Error adding teacher: $e');
-      print(stackTrace);
+      debugPrint('Error adding teacher: $e');
+      debugPrintStack(stackTrace: stackTrace);
       return false;
     }
   }

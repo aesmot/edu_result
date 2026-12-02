@@ -53,7 +53,7 @@ class ResultRepositoryImpl implements ResultRepository {
     required int classId,
     required String examinationId,
   }) {
-    return _statusDataSource.getPublishStatus(
+    return _statusDataSource.publishResult(
       classId: classId,
       examinationId: examinationId,
     );

@@ -166,7 +166,7 @@ class _AssignedCardItemState extends State<AssignedCardItem> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.StatusCard,
+                      color: AppColors.statusCard,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: Colors.grey.shade200),
                     ),

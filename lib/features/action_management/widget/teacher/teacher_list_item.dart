@@ -46,7 +46,7 @@ class TeacherListItem extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: AppColors.StatusCard,
+                color: AppColors.statusCard,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.grey.shade300, width: 1),
               ),
