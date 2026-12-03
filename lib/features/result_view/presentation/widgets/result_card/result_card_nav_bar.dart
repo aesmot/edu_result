@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:result_management_system/core/constant/app_colors.dart';
 import 'package:result_management_system/core/constant/app_text_styles.dart';
 
-/// Previous / next student switcher and the print button above the card.
-///
-/// A `null` [onPrevious] or [onNext] disables that arrow (first / last
-/// student). Print stays disabled until the PDF step is wired.
+/// Previous / next student switcher and the print action above the result card.
 class ResultCardNavBar extends StatelessWidget {
   const ResultCardNavBar({
     super.key,
@@ -13,6 +10,7 @@ class ResultCardNavBar extends StatelessWidget {
     required this.total,
     this.onPrevious,
     this.onNext,
+    this.onPrint,
   });
 
   /// 1-based position of the shown student.
@@ -23,6 +21,7 @@ class ResultCardNavBar extends StatelessWidget {
 
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
+  final VoidCallback? onPrint;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +44,7 @@ class ResultCardNavBar extends StatelessWidget {
         ),
         const Spacer(),
         OutlinedButton.icon(
-          onPressed: null,
+          onPressed: onPrint,
           icon: const Icon(Icons.print_rounded),
           label: const Text('Print'),
         ),
