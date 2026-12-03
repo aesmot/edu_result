@@ -39,16 +39,15 @@ class ResultCardBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // --- Header ---
-          // --- Header and grade scale ---
-          // Why: the key sits at the right of the header on a wide card and
-          // drops below it on a phone, where there is no room beside it.
+          // The grade key sits beside the header on wide screens and below
+          // it on compact screens.
           LayoutBuilder(
             builder: (context, constraints) {
               final header = ResultCardHeader(
                 institution: institution,
-                examLabel: '${data.examName} (${data.academicYear})',
+                examLabel: data.examLabel,
               );
+
               if (constraints.maxWidth < AppBreakpoints.compact) {
                 return Column(
                   children: [
@@ -58,6 +57,7 @@ class ResultCardBody extends StatelessWidget {
                   ],
                 );
               }
+
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -68,23 +68,15 @@ class ResultCardBody extends StatelessWidget {
               );
             },
           ),
-
-
           const SizedBox(height: AppSpacing.md),
-
-          // --- Student ---
           ResultCardStudentInfo(
             name: student.name,
             className: data.className,
             roll: student.roll,
           ),
           const SizedBox(height: AppSpacing.md),
-
-          // --- Marks ---
           ResultCardMarksTable(data: data),
           const SizedBox(height: AppSpacing.md),
-
-          // --- Summary and signatures ---
           ResultCardSummary(data: data),
           ResultCardSignature(principalName: institution?.principalName),
         ],
