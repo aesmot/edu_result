@@ -1,23 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:result_management_system/core/constant/app_colors.dart';
 import 'package:result_management_system/core/constant/app_spacing.dart';
 import 'package:result_management_system/core/constant/app_text_styles.dart';
 import 'package:result_management_system/features/examination/providers/examination_providers.dart';
-import 'package:result_management_system/shared/widgets/app_bar.dart';
-import 'package:result_management_system/features/institution/domain/models/institution_info.dart';
 import 'package:result_management_system/features/institution/domain/models/institution_info.dart';
 import 'package:result_management_system/features/institution/providers/institution_providers.dart';
-
+import 'package:result_management_system/shared/widgets/app_bar.dart';
 
 import '../../../domain/models/class_result_summary.dart';
 import '../../../domain/services/result_card_builder.dart';
+import '../../../services/result_card_image_pdf_service.dart';
 import '../../providers/admin_result_providers.dart';
+import 'result_card_body.dart';
+import 'result_card_nav_bar.dart';
 
 /// Individual result card of one student, opened from the class result table.
-///
-/// It watches the same [classResultDetailProvider] as the table, so the card
-/// never refetches and follows the admin's grade scale automatically.
 class StudentResultScreen extends ConsumerStatefulWidget {
   const StudentResultScreen({
     super.key,
@@ -36,23 +35,52 @@ class StudentResultScreen extends ConsumerStatefulWidget {
 }
 
 class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
-  /// Student currently shown; the prev / next arrows change it in place.
   late int _studentId = widget.studentId;
 
+  /// Captures only the marksheet, excluding navigation and print controls.
+  final GlobalKey _resultCardBoundaryKey = GlobalKey();
+
   void _show(int studentId) => setState(() => _studentId = studentId);
+
+  Future<void> _printResultCard() async {
+    // Wait until the selected student's card has completed its current frame.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+
+    try {
+      await ResultCardImagePdfService.print(
+        boundaryKey: _resultCardBoundaryKey,
+        fileName: 'result-$_studentId.pdf',
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Student result PDF export failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('PDF তৈরি করা যায়নি। আবার চেষ্টা করুন।'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final detailAsync = ref.watch(classResultDetailProvider(widget.classId));
     final institution = ref.watch(institutionProvider).value;
 
-    // --- Selected examination (name and year are shown separately) ---
+    // Resolve the selected examination label from the existing provider.
     final examId = ref.watch(adminResultExamIdProvider);
     final matches = ref
         .watch(examinationsProvider)
         .value
         ?.where((exam) => exam.id == examId);
     final exam = (matches == null || matches.isEmpty) ? null : matches.first;
+    final examLabel = [
+      exam?.name,
+      exam?.academicYear?.toString(),
+    ].whereType<String>().where((value) => value.isNotEmpty).join(' ');
 
     return Scaffold(
       appBar: UserAppBar(),
@@ -79,8 +107,7 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
                 data: (detail) => _buildCard(
                   detail,
                   institution: institution,
-                  examName: exam?.name ?? '',
-                  academicYear: '${exam?.academicYear ?? ''}',
+                  examLabel: examLabel,
                 ),
               ),
             ),
@@ -91,20 +118,18 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
   }
 
   Widget _buildCard(
-      ClassResultDetail detail, {
-        required InstitutionInfo? institution,
-        required String examName,
-        required String academicYear,
-      }) {
+    ClassResultDetail detail, {
+    required InstitutionInfo? institution,
+    required String examLabel,
+  }) {
     final data = ResultCardBuilder.build(
       detail,
       studentId: _studentId,
       className: widget.className,
-      examName: examName,
-      academicYear: academicYear,
+      examLabel: examLabel,
     );
-    // Why: the class result can reload (for example after a grade scale
-    // edit), so the student may no longer be in it.
+
+    // A refreshed class result may no longer contain the selected student.
     if (data == null) {
       return Text(
         'Student not found in this class.',
@@ -118,7 +143,6 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // --- Prev / next and print ---
         ResultCardNavBar(
           position: index + 1,
           total: rows.length,
@@ -128,11 +152,13 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
           onNext: index < rows.length - 1
               ? () => _show(rows[index + 1].student.studentId)
               : null,
+          onPrint: _printResultCard,
         ),
         const SizedBox(height: AppSpacing.sm),
-
-        // --- The result card ---
-        ResultCardBody(data: data, institution: institution),
+        RepaintBoundary(
+          key: _resultCardBoundaryKey,
+          child: ResultCardBody(data: data, institution: institution),
+        ),
       ],
     );
   }
