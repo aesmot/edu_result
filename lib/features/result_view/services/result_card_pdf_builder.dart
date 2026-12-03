@@ -1,8 +1,9 @@
 import 'dart:typed_data';
 
+import 'package:bangla_pdf/bangla_pdf.dart' show BanglaPdf;
+import 'package:bangla_pdf/widgets.dart' as pw;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 import 'package:result_management_system/features/action_management/screen/marks_grade_management/grade_calculation/domain/models/grade_scale.dart';
 import 'package:result_management_system/features/institution/domain/models/institution_info.dart';
 import 'package:result_management_system/features/result_view/domain/models/result_card_data.dart';
@@ -23,10 +24,15 @@ import 'pdf/result_card/result_card_pdf_strips.dart';
 class ResultCardPdfBuilder {
   ResultCardPdfBuilder._();
 
+  /// Bundled Bengali fonts (declared under `assets/fonts/` in pubspec.yaml).
+  static const String _regularAsset =
+      'assets/fonts/NotoSansBengali-Regular.ttf';
+  static const String _boldAsset = 'assets/fonts/NotoSansBengali-Bold.ttf';
+
   /// Bengali font theme, loaded once per app session.
   ///
-  /// Why cached: the fonts come from the network, and printing several cards
-  /// in a row (prev / next) would otherwise download them every time.
+  /// Why cached: reading and parsing the font files is not free, and printing
+  /// several cards in a row (prev / next) would otherwise repeat it.
   static Future<pw.ThemeData>? _theme;
 
   /// Returns the PDF bytes for [data].
@@ -105,21 +111,17 @@ class ResultCardPdfBuilder {
 
   // --- Font theme ---
 
-  /// Returns the cached theme, fetching the fonts on first use.
-  static Future<pw.ThemeData> _loadTheme() => _theme ??= _fetchTheme();
+  /// Returns the cached theme, reading the fonts on first use.
+  static Future<pw.ThemeData> _loadTheme() => _theme ??= _readTheme();
 
-  /// Bengali glyphs need a Bengali font; the default PDF font cannot draw
-  /// them.
-  static Future<pw.ThemeData> _fetchTheme() async {
-    try {
-      final regular = await PdfGoogleFonts.notoSansBengaliRegular();
-      final bold = await PdfGoogleFonts.notoSansBengaliBold();
-      return pw.ThemeData.withFont(base: regular, bold: bold);
-    } catch (_) {
-      // Why reset: a failed download (for example offline) must not be
-      // cached, so the next print tries the network again.
-      _theme = null;
-      rethrow;
-    }
+  /// Reads the bundled fonts once and uses them twice: as the document theme
+  /// (digits, English text) and as the font `bangla_pdf` shapes Bangla with.
+  /// `package:pdf` alone cannot join Bengali conjuncts, whatever the font.
+  static Future<pw.ThemeData> _readTheme() async {
+    final regular = pw.Font.ttf(await rootBundle.load(_regularAsset));
+    final bold = pw.Font.ttf(await rootBundle.load(_boldAsset));
+
+    BanglaPdf.configure(defaultFont: regular);
+    return pw.ThemeData.withFont(base: regular, bold: bold);
   }
 }

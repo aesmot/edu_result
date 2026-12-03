@@ -1,5 +1,5 @@
+import 'package:bangla_pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
 import 'package:result_management_system/features/action_management/screen/marks_grade_management/grade_calculation/domain/models/grade_scale.dart';
 import 'package:result_management_system/features/result_view/services/pdf/pdf_layout.dart';
 
