@@ -9,6 +9,7 @@ import 'package:result_management_system/features/institution/providers/institut
 import 'package:result_management_system/shared/widgets/app_bar.dart';
 
 import '../../../domain/models/class_result_summary.dart';
+import '../../../domain/models/result_card_data.dart';
 import '../../../domain/services/result_card_builder.dart';
 import '../../../services/result_card_image_pdf_service.dart';
 import '../../providers/admin_result_providers.dart';
@@ -124,6 +125,19 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
     );
   }
 
+  Widget _buildResultCardBoundary(
+    ResultCardData data,
+    InstitutionInfo? institution,
+  ) {
+    return RepaintBoundary(
+      key: _resultCardBoundaryKey,
+      child: SizedBox(
+        width: _isPreparingPrint ? AppBreakpoints.contentMaxWidth : null,
+        child: ResultCardBody(data: data, institution: institution),
+      ),
+    );
+  }
+
   Widget _buildCard(
     ClassResultDetail detail, {
     required InstitutionInfo? institution,
@@ -162,13 +176,16 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
           onPrint: _printResultCard,
         ),
         const SizedBox(height: AppSpacing.sm),
-        RepaintBoundary(
-          key: _resultCardBoundaryKey,
-          child: SizedBox(
-            width: _isPreparingPrint ? AppBreakpoints.contentMaxWidth : null,
-            child: ResultCardBody(data: data, institution: institution),
-          ),
-        ),
+        if (_isPreparingPrint)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: AppBreakpoints.contentMaxWidth,
+              child: _buildResultCardBoundary(data, institution),
+            ),
+          )
+        else
+          _buildResultCardBoundary(data, institution),
       ],
     );
   }
