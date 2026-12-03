@@ -20,7 +20,8 @@ class AdminResultTableWireframe extends StatelessWidget {
             color: Color(0xFF1E293B),
             fontSize: 13,
           ),
-          dataRowHeight: 52,
+          dataRowMinHeight: 56,
+          dataRowMaxHeight: 56,
           columns: const [
             DataColumn(label: Text('Roll')),
             DataColumn(label: Text('Student Name')),

@@ -74,17 +74,27 @@ class ClassResultDetailsScreen extends ConsumerWidget {
       // Non-null copy: `institution` is reassigned above, so the closure
       // below must not capture the nullable variable.
       final resolvedInstitution = institution;
+
+      // --- TEMPORARY DIAGNOSTIC: separates "PDF build" from "print dialog" ---
+      debugPrint('[PRINT] 1. build start');
+      final bytes = await ClassResultPdfBuilder.build(
+        institution: resolvedInstitution,
+        examLabel: examLabel,
+        className: className,
+        detail: detail,
+      );
+      debugPrint('[PRINT] 2. build ok: ${bytes.length} bytes');
+
       await Printing.layoutPdf(
         name: 'Result_$className',
         format: PdfPageFormat.a4.landscape,
-        onLayout: (_) => ClassResultPdfBuilder.build(
-          institution: resolvedInstitution,
-          examLabel: examLabel,
-          className: className,
-          detail: detail,
-        ),
+        onLayout: (_) async => bytes,
       );
-    } catch (error) {
+      debugPrint('[PRINT] 3. layoutPdf ok');
+    } catch (error, stackTrace) {
+      debugPrint('[PRINT] failed: $error');
+      debugPrintStack(stackTrace: stackTrace, maxFrames: 15);
+      // Why: a failed institution load
       // Why: a failed institution load stays cached in the provider; reset it
       // so the next tap fetches again instead of replaying the old error.
       ref.invalidate(institutionProvider);

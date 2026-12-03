@@ -1,13 +1,14 @@
 
+import 'package:material_ui/material_ui.dart';
 
-
-import 'package:cupertino_ui/cupertino_ui.dart';
+import '../../core/constant/app_colors.dart';
 
 class SectionHeading extends StatelessWidget {
   final String title;
   final IconData icon;
 
-  const SectionHeading({super.key, 
+  const SectionHeading({
+    super.key,
     required this.title,
     required this.icon,
   });
@@ -18,7 +19,7 @@ class SectionHeading extends StatelessWidget {
       children: [
         Icon(
           icon,
-          color: const Color(0xFF5B61D6),
+          color: AppColors.primary,
           size: 22,
         ),
         const SizedBox(width: 10),
@@ -29,7 +30,7 @@ class SectionHeading extends StatelessWidget {
               fontSize: 14,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.5,
-              color: Color(0xFF303650),
+              color: AppColors.textPrimary,
             ),
           ),
         ),

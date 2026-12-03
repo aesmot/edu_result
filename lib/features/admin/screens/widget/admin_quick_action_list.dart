@@ -1,160 +1,149 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constant/app_colors.dart';
+import '../../../../core/constant/app_spacing.dart';
+
 import '../../../action_management/screen/assign_subject_class_manage/assign_subject_class_manage_screen.dart';
 import '../../../action_management/screen/marks_grade_management/screens/class_wise_mark_management_screen.dart';
 import '../../../action_management/screen/result_approval_mark_entry/result_approval_mark_entry_screen.dart';
 import '../../../action_management/widget/teacher_list_screen.dart';
 
+/// Displays quick access actions for administrative operations.
 class AdminQuickActionsSection extends StatelessWidget {
   const AdminQuickActionsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
     final List<Map<String, dynamic>> actions = [
-
       {
         'title': 'Master Result Reports & Approval',
         'subtitle': 'Review results and give final approval',
         'icon': Icons.insights_rounded,
-        'color': const Color(0xFFEF4444),
-        'bgColor': const Color(0xFFF8FAFC),
-        'iconBg': const Color(0xFFFEE2E2),
+        'color': AppColors.error,
         'page': ResultApprovalMarkEntryScreen(),
+      },
+      {
+        'title': 'Student Management',
+        'subtitle': 'Add, edit and manage student records',
+        'icon': Icons.school_rounded,
+        'color': AppColors.primary,
+        'page': null,
       },
       {
         'title': 'Manage Teachers',
         'subtitle': 'Add, edit or remove teachers and users',
         'icon': Icons.people_rounded,
-        'color': const Color(0xFF2563EB),
-        'bgColor': const Color(0xFFF8FAFC),
-        'iconBg': const Color(0xFFDBEAFE),
-        'page':  TeacherListScreen(),
+        'color': AppColors.success,
+        'page': TeacherListScreen(),
       },
       {
         'title': 'Assign Classes & Subjects',
         'subtitle': 'Manage class distribution and subject assignment',
         'icon': Icons.menu_book_rounded,
-        'color': const Color(0xFF10B981),
-        'bgColor': const Color(0xFFF8FAFC),
-        'iconBg': const Color(0xFFD1FAE5),
+        'color': AppColors.primary,
         'page': AssignSubjectClassManageScreen(),
-
       },
       {
         'title': 'Marks & Grade Calculation',
-        'subtitle': 'Setup mark, define total marks and grade',
+        'subtitle': 'Set up marks, total marks and grading rules',
         'icon': Icons.note_add_rounded,
-        'color': const Color(0xFF8B5CF6),
-        'bgColor': const Color(0xFFF8FAFC),
-        'iconBg': const Color(0xFFEDE9FE),
+        'color': AppColors.warning,
         'page': ClassWiseMarkManagementScreen(),
       },
-
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Section Header
+    return ListView.separated(
+      itemCount: actions.length,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      separatorBuilder: (context, index) =>
+      const SizedBox(height: AppSpacing.sm),
+      itemBuilder: (context, index) {
+        final action = actions[index];
+        final Color mainColor = action['color'] as Color;
+        final Widget? page = action['page'] as Widget?;
 
-        const SizedBox(height: 12),
-
-        // Actions List
-        ListView.separated(
-          itemCount: actions.length,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          separatorBuilder: (context, index) =>
-          const SizedBox(height: 10),
-          itemBuilder: (context, index) {
-            final action = actions[index];
-            final Color mainColor = action['color'] as Color;
-
-            return InkWell(
-              onTap: () {
-                // Add navigation or action here.
-
-                  // পেজ ডিফাইন করা থাকলে নেভিগেট করবে
-                  if (action['page'] != null) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => action['page'] as Widget,
-                      ),
-                    );
-                  }
-                },
-
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: action['bgColor'] as Color,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: mainColor.withValues(alpha: 0.2),
-                    width: 1,
+        return InkWell(
+          onTap: () {
+            // Navigate only when a destination screen is available.
+            if (page != null) {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => page,
+                ),
+              );
+            }
+          },
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.cardBackground,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(
+                color: AppColors.border,
+                width: 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                // Action icon with a consistent application color.
+                Container(
+                  width: AppSpacing.xxl,
+                  height: AppSpacing.xxl,
+                  decoration: BoxDecoration(
+                    color: mainColor.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: Icon(
+                    action['icon'] as IconData,
+                    color: mainColor,
+                    size: AppIconSize.md,
                   ),
                 ),
-                child: Row(
-                  children: [
-                    // Icon Box
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: action['iconBg'] as Color,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        action['icon'] as IconData,
-                        color: mainColor,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
 
-                    // Title & Subtitle
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            action['title'] as String,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF0F172A),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            action['subtitle'] as String,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                const SizedBox(width: AppSpacing.md),
 
-                    // Arrow Icon
-                    Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 14,
-                      color: Colors.grey.shade400,
-                    ),
-                    const SizedBox(width: 4),
-                  ],
+                // Action title and supporting description.
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        action['title'] as String,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        action['subtitle'] as String,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
-        ),
-      ],
+
+                // Indicates that the action can be opened.
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: AppIconSize.sm,
+                  color: AppColors.textSecondary,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
