@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../admin/screens/admin_screen.dart';
 import '../../../teacher/dashboard/screens/teacher_dashboard_screen.dart';

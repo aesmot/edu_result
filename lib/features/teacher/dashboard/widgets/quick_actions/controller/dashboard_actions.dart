@@ -13,7 +13,7 @@ import '../dialogs/add_class_dialog.dart';
 
 ///////////////////////
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../dialogs/confirm_delete_dialog.dart';
 import '../utils/app_snackbar.dart';

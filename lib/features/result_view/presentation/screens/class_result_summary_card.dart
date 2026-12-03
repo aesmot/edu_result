@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:result_management_system/core/constant/app_colors.dart';
 
 import '../widgets/admin_result_view_widget/stat_card.dart';

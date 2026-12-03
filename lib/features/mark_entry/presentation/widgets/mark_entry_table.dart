@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'mark_entry_table_header.dart';
 
 /// Student marks table with a horizontally scrollable layout.

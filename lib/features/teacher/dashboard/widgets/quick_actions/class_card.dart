@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:result_management_system/features/teacher/dashboard/widgets/quick_actions/subject_chip.dart';
 
 import '../../../../../core/constant/app_colors.dart';

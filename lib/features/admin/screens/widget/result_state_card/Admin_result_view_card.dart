@@ -1,7 +1,7 @@
 
 
 // ছোট উইজেট হিসেবে ব্যবহারের জন্য একটি কম্পোনেন্ট
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AdminResultViewCard extends StatelessWidget {
   const AdminResultViewCard({super.key});

@@ -1,6 +1,6 @@
 
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ClassBadge extends StatelessWidget {
   final String className;

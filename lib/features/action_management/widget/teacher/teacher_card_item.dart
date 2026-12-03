@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:result_management_system/features/teacher/model/teacher_model.dart';
 
 class TeacherCardItem extends StatelessWidget {

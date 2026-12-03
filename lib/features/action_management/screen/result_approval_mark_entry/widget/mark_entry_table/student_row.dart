@@ -1,6 +1,6 @@
 
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class StudentRow extends StatelessWidget {
   const StudentRow({super.key});

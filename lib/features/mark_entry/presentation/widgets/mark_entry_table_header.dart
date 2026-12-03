@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// স্টুডেন্ট মার্কস টেবিলের কলাম হেডিং দেখানোর উইজেট
 class MarkEntryTableHeader extends StatelessWidget {

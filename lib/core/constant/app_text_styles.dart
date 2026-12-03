@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart'; // Apnar app_colors.dart import korben
 
 /// Application Typography / Text Styles definition

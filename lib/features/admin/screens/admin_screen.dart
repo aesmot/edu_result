@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:result_management_system/features/admin/screens/admin_screen_status_card.dart';
 import 'package:result_management_system/features/admin/screens/recent_acitivity_list.dart';
 import 'package:result_management_system/features/admin/screens/widget/admin_quick_action_list.dart';

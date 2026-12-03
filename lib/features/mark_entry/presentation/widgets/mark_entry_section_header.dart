@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Reusable section heading for the Mark Entry screen.
 class MarkEntrySectionHeader extends StatelessWidget {
