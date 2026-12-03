@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:result_management_system/core/constant/app_colors.dart';
 import 'package:result_management_system/core/constant/app_spacing.dart';
@@ -39,15 +38,19 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
 
   /// Captures only the marksheet, excluding navigation and print controls.
   final GlobalKey _resultCardBoundaryKey = GlobalKey();
+  bool _isPreparingPrint = false;
 
   void _show(int studentId) => setState(() => _studentId = studentId);
 
   Future<void> _printResultCard() async {
-    // Wait until the selected student's card has completed its current frame.
-    await WidgetsBinding.instance.endOfFrame;
-    if (!mounted) return;
+    setState(() => _isPreparingPrint = true);
 
     try {
+      // Rebuild at the full content width so horizontally scrollable marks
+      // columns are included in the captured image, even on compact screens.
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+
       await ResultCardImagePdfService.print(
         boundaryKey: _resultCardBoundaryKey,
         fileName: 'result-$_studentId.pdf',
@@ -62,6 +65,10 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
           content: Text('PDF তৈরি করা যায়নি। আবার চেষ্টা করুন।'),
         ),
       );
+    } finally {
+      if (mounted) {
+        setState(() => _isPreparingPrint = false);
+      }
     }
   }
 
@@ -157,7 +164,10 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
         const SizedBox(height: AppSpacing.sm),
         RepaintBoundary(
           key: _resultCardBoundaryKey,
-          child: ResultCardBody(data: data, institution: institution),
+          child: SizedBox(
+            width: _isPreparingPrint ? AppBreakpoints.contentMaxWidth : null,
+            child: ResultCardBody(data: data, institution: institution),
+          ),
         ),
       ],
     );
