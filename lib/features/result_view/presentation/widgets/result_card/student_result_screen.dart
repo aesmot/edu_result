@@ -85,10 +85,9 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
         .value
         ?.where((exam) => exam.id == examId);
     final exam = (matches == null || matches.isEmpty) ? null : matches.first;
-    final examLabel = [
-      exam?.name,
-      exam?.academicYear?.toString(),
-    ].whereType<String>().where((value) => value.isNotEmpty).join(' ');
+    final examLabel = exam == null
+        ? ''
+        : '${exam.name} ${exam.academicYear}';
 
     return Scaffold(
       appBar: UserAppBar(),
@@ -173,7 +172,7 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
           onNext: index < rows.length - 1
               ? () => _show(rows[index + 1].student.studentId)
               : null,
-          onPrint: _printResultCard,
+          onPrint: _isPreparingPrint ? null : _printResultCard,
         ),
         const SizedBox(height: AppSpacing.sm),
         if (_isPreparingPrint)
