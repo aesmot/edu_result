@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdf/pdf.dart';
@@ -20,10 +21,10 @@ import '../../../domain/models/class_result_summary.dart';
 import '../../../domain/services/result_card_builder.dart';
 import '../../providers/admin_result_providers.dart';
 
-/// Individual result card of one student, opened from the class result table.
+/// Displays an individual student's result card from the class result table.
 ///
-/// It watches the same [classResultDetailProvider] as the table, so the card
-/// never refetches and follows the admin's grade scale automatically.
+/// Uses the existing class result provider to avoid unnecessary data fetching
+/// and automatically reflects changes to the administrator's grade scale.
 class StudentResultScreen extends ConsumerStatefulWidget {
   const StudentResultScreen({
     super.key,
@@ -41,43 +42,50 @@ class StudentResultScreen extends ConsumerStatefulWidget {
       _StudentResultScreenState();
 }
 
-class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
-  /// Student currently shown; the prev / next arrows change it in place.
+class _StudentResultScreenState
+    extends ConsumerState<StudentResultScreen> {
+  /// Currently selected student. Navigation updates this value in place.
   late int _studentId = widget.studentId;
 
-  void _show(int studentId) => setState(() => _studentId = studentId);
-
-  /// Longest we wait for the saved institution details before showing an error.
+  /// Maximum time allowed to load institution details.
   static const Duration _fetchTimeout = Duration(seconds: 10);
 
-  /// Builds the PDF of the shown card and opens the system print dialog.
+  void _show(int studentId) {
+    setState(() {
+      _studentId = studentId;
+    });
+  }
+
+  /// Builds the student's PDF result card and opens the system print dialog.
   ///
-  /// The header needs the institution details, so the setup form opens first
-  /// when an admin has not saved them yet.
+  /// If institution details have not been saved, the institution setup form
+  /// is displayed before generating the PDF.
   Future<void> _print(ResultCardData data) async {
-    // Captured before the awaits so errors are always shown, even if the
-    // widget rebuilds while the PDF is being prepared.
     final messenger = ScaffoldMessenger.of(context);
 
     try {
       var institution = await ref
           .read(institutionProvider.future)
           .timeout(_fetchTimeout);
+
       if (!mounted) return;
 
       if (institution == null) {
         await InstitutionFormDialog.show(context, initial: null);
+
         if (!mounted) return;
+
         institution = ref.read(institutionProvider).value;
-        if (institution == null) return; // Form was cancelled.
+
+        if (institution == null) return;
       }
 
       final gradeScales = await ref.read(gradeScaleProvider.future);
+
       if (!mounted) return;
 
-      // Non-null copy: `institution` is reassigned above, so the closure
-      // below must not capture the nullable variable.
       final resolvedInstitution = institution;
+
       await Printing.layoutPdf(
         name: 'Result_${data.className}_${data.row.student.roll}',
         format: PdfPageFormat.a4,
@@ -88,34 +96,42 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
         ),
       );
     } catch (error) {
-      // Why: a failed institution load stays cached in the provider; reset it
-      // so the next tap fetches again instead of replaying the old error.
-      if (mounted) ref.invalidate(institutionProvider);
+      // Reset the failed provider so a subsequent attempt can retry loading.
+      if (mounted) {
+        ref.invalidate(institutionProvider);
+      }
+
       messenger
         ..clearSnackBars()
         ..showSnackBar(
-          SnackBar(content: Text('PDF তৈরি করা যায়নি: $error')),
+          SnackBar(
+            content: Text('PDF তৈরি করা যায়নি: $error'),
+          ),
         );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final detailAsync = ref.watch(classResultDetailProvider(widget.classId));
+    final detailAsync = ref.watch(
+      classResultDetailProvider(widget.classId),
+    );
+
     final institution = ref.watch(institutionProvider).value;
 
-    // --- Selected examination ---
+    // Resolve the currently selected examination.
     final examId = ref.watch(adminResultExamIdProvider);
-    final matches = ref
-        .watch(examinationsProvider)
-        .value
-        ?.where((exam) => exam.id == examId);
-    final exam = (matches == null || matches.isEmpty) ? null : matches.first;
 
-    // Why: the card header shows name and year as one label, e.g.
-    // "Annual Exam (2026)"; empty until the examination list has loaded.
-    final examLabel =
-    exam == null ? '' : '${exam.name} (${exam.academicYear})';
+    final examinations = ref.watch(examinationsProvider).value;
+
+    final exam = examinations
+        ?.where((item) => item.id == examId)
+        .firstOrNull;
+
+    // Combine examination name and academic year for the result card.
+    final examLabel = exam == null
+        ? ''
+        : '${exam.name} (${exam.academicYear})';
 
     return Scaffold(
       appBar: UserAppBar(),
@@ -136,8 +152,9 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
                 ),
                 error: (error, stackTrace) => Text(
                   'ত্রুটি: $error',
-                  style: AppTypography.bodySmall
-                      .copyWith(color: AppColors.error),
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.error,
+                  ),
                 ),
                 data: (detail) => _buildCard(
                   detail,
@@ -152,6 +169,7 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
     );
   }
 
+  /// Builds the selected student's result card and navigation controls.
   Widget _buildCard(
       ClassResultDetail detail, {
         required InstitutionInfo? institution,
@@ -163,22 +181,27 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
       className: widget.className,
       examLabel: examLabel,
     );
-    // Why: the class result can reload (for example after a grade scale
-    // edit), so the student may no longer be in it.
+
+    // The selected student may no longer exist after the result reloads.
     if (data == null) {
       return Text(
         'Student not found in this class.',
-        style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+        style: AppTypography.bodySmall.copyWith(
+          color: AppColors.textMuted,
+        ),
       );
     }
 
     final rows = detail.rows;
-    final index = rows.indexWhere((row) => row.student.studentId == _studentId);
+
+    final index = rows.indexWhere(
+          (row) => row.student.studentId == _studentId,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // --- Prev / next and print ---
+        // Previous/next student navigation and PDF printing.
         ResultCardNavBar(
           position: index + 1,
           total: rows.length,
@@ -190,10 +213,14 @@ class _StudentResultScreenState extends ConsumerState<StudentResultScreen> {
               : null,
           onPrint: () => _print(data),
         ),
+
         const SizedBox(height: AppSpacing.sm),
 
-        // --- The result card ---
-        ResultCardBody(data: data, institution: institution),
+        // Student's complete result card.
+        ResultCardBody(
+          data: data,
+          institution: institution,
+        ),
       ],
     );
   }
