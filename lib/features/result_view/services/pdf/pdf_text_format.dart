@@ -7,25 +7,41 @@ class PdfTextFormat {
   /// Explicit line breaks make the column's intrinsic width equal to the
   /// longer line, so the heading always takes at most two lines and never
   /// breaks in the middle of a word. Single-word names stay on one line.
-  static String twoLines(String name) {
+  /// Splits a subject name into three balanced lines.
+  static String threeLines(String name) {
     final words = name.trim().split(RegExp(r'\s+'));
-    if (words.length < 2) return name;
 
-    var bestIndex = 1;
-    var bestLongest = name.length;
-    for (var i = 1; i < words.length; i++) {
-      final first = words.take(i).join(' ').runes.length;
-      final second = words.skip(i).join(' ').runes.length;
-      final longest = first > second ? first : second;
-      if (longest < bestLongest) {
-        bestLongest = longest;
-        bestIndex = i;
+    if (words.length <= 2) return name;
+
+    var bestFirst = 1;
+    var bestSecond = 2;
+    var bestLongest = name.runes.length;
+
+    for (var i = 1; i < words.length - 1; i++) {
+      for (var j = i + 1; j < words.length; j++) {
+        final first = words.take(i).join(' ');
+        final second = words.skip(i).take(j - i).join(' ');
+        final third = words.skip(j).join(' ');
+
+        final longest = [
+          first.runes.length,
+          second.runes.length,
+          third.runes.length,
+        ].reduce((a, b) => a > b ? a : b);
+
+        if (longest < bestLongest) {
+          bestLongest = longest;
+          bestFirst = i;
+          bestSecond = j;
+        }
       }
     }
 
-    final head = words.take(bestIndex).join(' ');
-    final tail = words.skip(bestIndex).join(' ');
-    return '$head\n$tail';
+    final first = words.take(bestFirst).join(' ');
+    final second = words.skip(bestFirst).take(bestSecond - bestFirst).join(' ');
+    final third = words.skip(bestSecond).join(' ');
+
+    return '$first\n$second\n$third';
   }
 
   /// Drops the decimal part for whole numbers (84.0 → 84); `--` when empty.

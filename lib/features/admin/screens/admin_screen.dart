@@ -4,7 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:result_management_system/features/admin/screens/admin_screen_status_card.dart';
 import 'package:result_management_system/features/admin/screens/recent_acitivity_list.dart';
 import 'package:result_management_system/features/admin/screens/widget/admin_quick_action_list.dart';
+import 'package:result_management_system/features/admin/screens/widget/exam_analytics/exam_analytics_section.dart';
 import 'package:result_management_system/features/admin/screens/widget/examination_overview/examination_overview_card.dart';
+import 'package:result_management_system/features/admin/screens/widget/exam_analytics/exam_analytics_card.dart';
+import 'package:result_management_system/features/admin/screens/widget/exam_analytics/exam_analytics_summary.dart';
+import 'package:result_management_system/features/admin/screens/widget/exam_analytics/class_wise_performance.dart';
 import 'package:result_management_system/shared/widgets/section_heading.dart';
 
 import '../../../core/constant/app_colors.dart';
@@ -21,7 +25,6 @@ class AdminScreen extends StatelessWidget {
     return Scaffold(
       appBar: const UserAppBar(),
       backgroundColor: AppColors.scaffoldBackground,
-
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(
@@ -50,12 +53,14 @@ class AdminScreen extends StatelessWidget {
 
                   const SizedBox(height: AppSpacing.lg),
 
-////////////////////////////
+                  // Current examination and marks entry progress.
                   const SectionHeading(
                     title: 'Examination Overview',
                     icon: Icons.event_note_rounded,
                   ),
+
                   const SizedBox(height: AppSpacing.md),
+
                   const ExaminationOverviewCard(
                     examinationName: 'Annual Examination',
                     academicYear: '2026',
@@ -63,8 +68,13 @@ class AdminScreen extends StatelessWidget {
                     completedClasses: 6,
                     totalClasses: 10,
                   ),
+
                   const SizedBox(height: AppSpacing.lg),
-                /////////////
+
+                  ExamAnalyticsSection(),
+
+
+                  const SizedBox(height: AppSpacing.lg),
 
                   // Shortcuts to administrative management features.
                   const SectionHeading(
@@ -73,6 +83,7 @@ class AdminScreen extends StatelessWidget {
                   ),
 
                   const SizedBox(height: AppSpacing.md),
+
                   const AdminQuickActionsSection(),
 
                   const SizedBox(height: AppSpacing.lg),
@@ -87,7 +98,6 @@ class AdminScreen extends StatelessWidget {
 
                   const RecentActivitiesList(),
 
-                  // Provides consistent spacing at the bottom of the page.
                   const SizedBox(height: AppSpacing.md),
                 ],
               ),
@@ -96,16 +106,13 @@ class AdminScreen extends StatelessWidget {
         ),
       ),
 
-      // Reserved for bottom navigation if required in the future.
-      // bottomNavigationBar: const BottomNavBar(),
-
+      // Admin bottom navigation.
       bottomNavigationBar: BottomNavBar(
         currentIndex: 1,
         onTap: (index) {
-          // TODO: Connect Admin dashboard tab navigation.
+          // TODO: Connect admin tab navigation.
         },
         items: const [
-
           BottomNavigationBarItem(
             icon: Icon(Icons.assessment_rounded),
             label: 'Results',

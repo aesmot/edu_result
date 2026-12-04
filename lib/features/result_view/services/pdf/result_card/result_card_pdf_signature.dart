@@ -24,13 +24,13 @@ abstract final class ResultCardPdfSignature {
       child: pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Expanded(child: _slot('Class Teacher')),
+          pw.Expanded(child: _slot('শ্রেণী শিক্ষক')),
           pw.SizedBox(width: ResultCardPdfLayout.signatureSlotGap),
-          pw.Expanded(child: _slot('Head of Exam Dept.')),
+          pw.Expanded(child: _slot('পরিক্ষা কমিটি প্রধান.')),
           pw.SizedBox(width: ResultCardPdfLayout.signatureSlotGap),
           pw.Expanded(
             child: _slot(
-              'Principal',
+              'অধ্যক্ষ',
               name: (principal == null || principal.isEmpty)
                   ? null
                   : principal,

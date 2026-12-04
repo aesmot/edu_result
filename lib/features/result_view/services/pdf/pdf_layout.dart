@@ -1,5 +1,7 @@
 /// Size constants shared by every part of the class result PDF.
-///
+import 'package:pdf/pdf.dart';
+
+/// Size constants shared by every part of the class result PDF.
 /// Values are PDF points (1/72 inch). Kept in one place so a spacing or font
 /// change never needs edits in several files.
 class PdfLayout {
@@ -16,7 +18,23 @@ class PdfLayout {
 
   // --- Table ---
   static const double borderWidth = 0.5;
+  //static const double rollColumnWidth = 30;
   static const double rollColumnWidth = 30;
+  static const double nameColumnWidth = 72;
+  static const double totalColumnWidth = 32;
+  static const double gpaColumnWidth = 26;
+  static const double gradeColumnWidth = 30;
+  static const double meritColumnWidth = 30;
+
+  /// Subject columns grow to share the free width, but never leave this range.
+  static const double subjectColumnMinWidth = 38;
+  static const double subjectColumnMaxWidth = 64;
+
+  /// Page width inside the margins (landscape A4).
+  static final double contentWidth =
+      PdfPageFormat.a4.landscape.width - pageMargin * 2;
+  ////////////////////////////////
+
   static const double cellPaddingH = 3;
   static const double cellPaddingV = 4;
 

@@ -55,10 +55,10 @@ class ExaminationOverviewCard extends StatelessWidget {
                 child: const Icon(
                   Icons.event_note_rounded,
                   color: AppColors.primary,
-                  size: 26,
+                  size: 16,
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,14 +71,8 @@ class ExaminationOverviewCard extends StatelessWidget {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      'Academic Year $academicYear',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
+                    const SizedBox(height: AppSpacing.sm),
+
                   ],
                 ),
               ),
@@ -86,34 +80,11 @@ class ExaminationOverviewCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: AppSpacing.lg),
+          //const SizedBox(height: AppSpacing.sm),
           const Divider(color: AppColors.border),
-          const SizedBox(height: AppSpacing.md),
-
-          // Marks entry progress summary.
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Marks Entry Progress',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              Text(
-                '$completedClasses / $totalClasses Classes',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
-              ),
-            ],
-          ),
-
           const SizedBox(height: AppSpacing.sm),
+
+          //const SizedBox(height: AppSpacing.sm),
 
           ExaminationProgressIndicator(
             completedClasses: completedClasses,
@@ -122,26 +93,7 @@ class ExaminationOverviewCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
 
           // Completed and pending class counts.
-          Row(
-            children: [
-              Expanded(
-                child: _ProgressStatus(
-                  label: 'Completed',
-                  count: completedClasses,
-                  color: AppColors.success,
-                  icon: Icons.check_circle_rounded,
-                ),
-              ),
-              Expanded(
-                child: _ProgressStatus(
-                  label: 'Pending',
-                  count: pendingClasses,
-                  color: AppColors.warning,
-                  icon: Icons.pending_actions_rounded,
-                ),
-              ),
-            ],
-          ),
+
         ],
       ),
     );

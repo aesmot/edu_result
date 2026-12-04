@@ -1,7 +1,5 @@
-
-//import 'package:bangla_pdf/bangla_pdf.dart' as bp;
+import 'package:bangla_pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
 
 import '../../domain/models/class_result_summary.dart';
 import 'pdf_layout.dart';
@@ -17,9 +15,7 @@ class PdfResultTable {
         color: PdfColors.grey600,
         width: PdfLayout.borderWidth,
       ),
-      columnWidths: {
-        0: const pw.FixedColumnWidth(PdfLayout.rollColumnWidth),
-      },
+      columnWidths: _columnWidths(detail),
       tableWidth: pw.TableWidth.min,
       defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
       children: [
@@ -34,11 +30,10 @@ class PdfResultTable {
       'Roll',
       'Name',
       for (final subject in detail.subjects)
-        PdfTextFormat.twoLines(subject.name),
+        PdfTextFormat.threeLines(subject.name),
       'Total',
       'GPA',
       'Grade',
-      'Result',
       'Merit',
     ];
 
@@ -48,8 +43,7 @@ class PdfResultTable {
         color: PdfColors.grey300,
       ),
       children: [
-        for (final heading in headings)
-          _cell(heading, bold: true),
+        for (final heading in headings) _cell(heading, bold: true),
       ],
     );
   }
@@ -74,7 +68,6 @@ class PdfResultTable {
             _cell(PdfTextFormat.number(row.total)),
             _cell(row.gpa.toStringAsFixed(2)),
             _cell(row.grade),
-            _cell(row.passed ? 'Pass' : 'Fail'),
             _cell(row.merit?.toString() ?? '--'),
           ],
         ),
@@ -98,11 +91,57 @@ class PdfResultTable {
         textAlign: textAlign,
         style: pw.TextStyle(
           fontSize: PdfLayout.bodyFontSize,
-          fontWeight: bold
-              ? pw.FontWeight.bold
-              : pw.FontWeight.normal,
+          fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
         ),
       ),
     );
+  }
+
+  /// Column order: roll, name, one per subject, total, GPA, grade, merit.
+  ///
+  /// Why subject width is computed: a fixed narrow column forces long Bangla
+  /// words (e.g. "বাংলাদেশ") to break mid-word. Sharing the free page width
+  /// among the subjects keeps words whole whenever the class has few subjects.
+  static Map<int, pw.TableColumnWidth> _columnWidths(
+      ClassResultDetail detail,
+      ) {
+    const fixedWidth = PdfLayout.rollColumnWidth +
+        PdfLayout.nameColumnWidth +
+        PdfLayout.totalColumnWidth +
+        PdfLayout.gpaColumnWidth +
+        PdfLayout.gradeColumnWidth +
+        PdfLayout.meritColumnWidth;
+
+    final subjectCount = detail.subjects.length;
+    final shared = subjectCount == 0
+        ? PdfLayout.subjectColumnMaxWidth
+        : (PdfLayout.contentWidth - fixedWidth) / subjectCount;
+    final subjectWidth = shared
+        .clamp(
+      PdfLayout.subjectColumnMinWidth,
+      PdfLayout.subjectColumnMaxWidth,
+    )
+        .toDouble();
+
+    final widths = <int, pw.TableColumnWidth>{
+      0: const pw.FixedColumnWidth(PdfLayout.rollColumnWidth),
+      1: const pw.FixedColumnWidth(PdfLayout.nameColumnWidth),
+    };
+
+    for (var i = 0; i < subjectCount; i++) {
+      widths[i + 2] = pw.FixedColumnWidth(subjectWidth);
+    }
+
+    final summaryStart = subjectCount + 2;
+    widths[summaryStart] =
+    const pw.FixedColumnWidth(PdfLayout.totalColumnWidth);
+    widths[summaryStart + 1] =
+    const pw.FixedColumnWidth(PdfLayout.gpaColumnWidth);
+    widths[summaryStart + 2] =
+    const pw.FixedColumnWidth(PdfLayout.gradeColumnWidth);
+    widths[summaryStart + 3] =
+    const pw.FixedColumnWidth(PdfLayout.meritColumnWidth);
+
+    return widths;
   }
 }
