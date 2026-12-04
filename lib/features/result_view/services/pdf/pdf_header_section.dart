@@ -1,5 +1,3 @@
-
-import 'package:bangla_pdf/bangla_pdf.dart' as bp;
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../../institution/domain/models/institution_info.dart';
@@ -19,7 +17,7 @@ class PdfHeaderSection {
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.center,
         children: [
-          bp.Text(
+          pw.Text(
             institution.name,
             style: pw.TextStyle(
               fontWeight: pw.FontWeight.bold,
@@ -28,7 +26,7 @@ class PdfHeaderSection {
             textAlign: pw.TextAlign.center,
           ),
           pw.SizedBox(height: PdfLayout.cellPaddingV),
-          bp.Text(
+          pw.Text(
             institution.address,
             style: const pw.TextStyle(
               fontSize: PdfLayout.addressFontSize,
@@ -36,7 +34,7 @@ class PdfHeaderSection {
             textAlign: pw.TextAlign.center,
           ),
           pw.SizedBox(height: PdfLayout.sectionGap / 2),
-          bp.Text(
+          pw.Text(
             'Result Sheet  |  $examLabel  |  $className',
             style: pw.TextStyle(
               fontWeight: pw.FontWeight.bold,

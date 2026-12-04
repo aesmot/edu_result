@@ -1,5 +1,3 @@
-
-import 'package:bangla_pdf/bangla_pdf.dart' as bp;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -33,7 +31,7 @@ class PdfSignatureSection {
           color: PdfColors.black,
         ),
         pw.SizedBox(height: PdfLayout.cellPaddingV),
-        bp.Text(
+        pw.Text(
           label,
           style: pw.TextStyle(
             fontWeight: pw.FontWeight.bold,
@@ -42,7 +40,7 @@ class PdfSignatureSection {
         ),
         if (name != null && name.isNotEmpty) ...[
           pw.SizedBox(height: PdfLayout.principalNameGap),
-          bp.Text(
+          pw.Text(
             name,
             style: pw.TextStyle(
               fontWeight: pw.FontWeight.bold,

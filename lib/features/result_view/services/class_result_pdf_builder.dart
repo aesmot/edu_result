@@ -1,6 +1,6 @@
-
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -15,6 +15,11 @@ import 'pdf/pdf_signature_section.dart';
 class ClassResultPdfBuilder {
   ClassResultPdfBuilder._();
 
+  /// Bundled Bengali fonts (declared under `assets/fonts/` in pubspec.yaml).
+  static const String _regularAsset =
+      'assets/fonts/NotoSansBengali-Regular.ttf';
+  static const String _boldAsset = 'assets/fonts/NotoSansBengali-Bold.ttf';
+
   /// Returns the PDF bytes for one class and examination.
   static Future<Uint8List> build({
     required InstitutionInfo institution,
@@ -22,8 +27,9 @@ class ClassResultPdfBuilder {
     required String className,
     required ClassResultDetail detail,
   }) async {
-    // Bangla-aware text widgets use bangla_pdf's built-in Unicode font.
-    final document = pw.Document();
+    // Why: without a theme font the PDF falls back to Helvetica, which has no
+    // Bengali glyphs. Bangla conjuncts are not joined at this stage.
+    final document = pw.Document(theme: await _loadTheme());
 
     document.addPage(
       pw.MultiPage(
@@ -45,5 +51,12 @@ class ClassResultPdfBuilder {
     );
 
     return document.save();
+  }
+
+  /// Reads the bundled fonts and wraps them as the document theme.
+  static Future<pw.ThemeData> _loadTheme() async {
+    final regular = pw.Font.ttf(await rootBundle.load(_regularAsset));
+    final bold = pw.Font.ttf(await rootBundle.load(_boldAsset));
+    return pw.ThemeData.withFont(base: regular, bold: bold);
   }
 }

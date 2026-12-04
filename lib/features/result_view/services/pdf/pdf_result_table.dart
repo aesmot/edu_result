@@ -1,5 +1,5 @@
 
-import 'package:bangla_pdf/bangla_pdf.dart' as bp;
+//import 'package:bangla_pdf/bangla_pdf.dart' as bp;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -93,7 +93,7 @@ class PdfResultTable {
         horizontal: PdfLayout.cellPaddingH,
         vertical: PdfLayout.cellPaddingV,
       ),
-      child: bp.Text(
+      child: pw.Text(
         text,
         textAlign: textAlign,
         style: pw.TextStyle(

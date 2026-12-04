@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:result_management_system/features/admin/screens/admin_screen_status_card.dart';
 import 'package:result_management_system/features/admin/screens/recent_acitivity_list.dart';
 import 'package:result_management_system/features/admin/screens/widget/admin_quick_action_list.dart';
+import 'package:result_management_system/features/admin/screens/widget/examination_overview/examination_overview_card.dart';
 import 'package:result_management_system/shared/widgets/section_heading.dart';
 
 import '../../../core/constant/app_colors.dart';
@@ -49,6 +50,22 @@ class AdminScreen extends StatelessWidget {
 
                   const SizedBox(height: AppSpacing.lg),
 
+////////////////////////////
+                  const SectionHeading(
+                    title: 'Examination Overview',
+                    icon: Icons.event_note_rounded,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  const ExaminationOverviewCard(
+                    examinationName: 'Annual Examination',
+                    academicYear: '2026',
+                    isActive: true,
+                    completedClasses: 6,
+                    totalClasses: 10,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                /////////////
+
                   // Shortcuts to administrative management features.
                   const SectionHeading(
                     title: 'Action Management',
@@ -56,7 +73,6 @@ class AdminScreen extends StatelessWidget {
                   ),
 
                   const SizedBox(height: AppSpacing.md),
-
                   const AdminQuickActionsSection(),
 
                   const SizedBox(height: AppSpacing.lg),
@@ -64,7 +80,7 @@ class AdminScreen extends StatelessWidget {
                   // Recent administrative activities and updates.
                   const SectionHeading(
                     title: 'Recent Activities',
-                    icon: Icons.grid_view_rounded,
+                    icon: Icons.history_rounded,
                   ),
 
                   const SizedBox(height: AppSpacing.md),
