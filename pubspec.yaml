@@ -53,6 +53,12 @@ dev_dependencies:
 
   flutter_lints: ^6.0.0
 
+# Temporary: bangla_pdf 1.9.2 reads Platform.environment on first Bangla
+# shaping, which throws on Flutter web. Remove once upstream fixes it.
+dependency_overrides:
+  bangla_pdf:
+    path: third_party/bangla_pdf
+
 # The following section is specific to Flutter packages.
 
 flutter:

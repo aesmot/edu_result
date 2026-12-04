@@ -1,7 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../domain/models/admin_dashboard_stats_model.dart';
 
+import '../../../domain/models/admin_dashboard_stats_model.dart';
 
 class AdminDashboardRepository {
   final SupabaseClient _supabaseClient;
@@ -10,17 +10,24 @@ class AdminDashboardRepository {
 
   Future<AdminDashboardStatsModel> fetchDashboardStats() async {
     try {
-      // নির্দিষ্ট কলাম 'id' না লিখে '*' সিলেক্ট করা হচ্ছে যাতে যেকোনো কলামের নামের সাথেই কাজ করে
-      final studentsData = await _supabaseClient.from('students').select('*');
-      final subjectsData = await _supabaseClient.from('subjects').select('*');
-      final resultsData = await _supabaseClient.from('marks').select('*');
-      final examsData = await _supabaseClient.from('examinations').select('*');
+      // Fetch only row counts from Supabase.
+      final studentsCount =
+      await _supabaseClient.from('students').count();
+
+      final subjectsCount =
+      await _supabaseClient.from('subjects').count();
+
+      final resultsCount =
+      await _supabaseClient.from('marks').count();
+
+      final examinationsCount =
+      await _supabaseClient.from('examinations').count();
 
       return AdminDashboardStatsModel(
-        totalStudents: (studentsData as List).length,
-        totalSubjects: (subjectsData as List).length,
-        totalResults: (resultsData as List).length,
-        totalExaminations: (examsData as List).length,
+        totalStudents: studentsCount,
+        totalSubjects: subjectsCount,
+        totalResults: resultsCount,
+        totalExaminations: examinationsCount,
       );
     } catch (e) {
       debugPrint('Admin Dashboard Error: $e');

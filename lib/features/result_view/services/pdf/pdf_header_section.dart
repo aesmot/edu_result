@@ -1,4 +1,4 @@
-import 'package:pdf/widgets.dart' as pw;
+import 'package:bangla_pdf/widgets.dart' as pw;
 
 import '../../../institution/domain/models/institution_info.dart';
 import 'pdf_layout.dart';

@@ -12,7 +12,7 @@ class PdfSignatureSection {
     return pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.center,
       children: [
-        _slot('শ্রেণি শিক্ষকের স্বাক্ষর'),
+        _slot('শ্রেণী শিক্ষকের স্বাক্ষর'),
         pw.SizedBox(width: PdfLayout.signatureGap),
         _slot(
           'অধ্যক্ষ / সুপারের স্বাক্ষর',
