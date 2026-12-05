@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'result_card_format.dart';
 import 'package:result_management_system/core/constant/app_colors.dart';
 import 'package:result_management_system/core/constant/app_spacing.dart';
 import 'package:result_management_system/core/constant/app_text_styles.dart';
@@ -32,16 +33,32 @@ class ResultCardStudentInfo extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(color: AppColors.border),
       ),
-      // Why: Wrap spreads the three items across a wide card and drops the
-      // last ones to a new line on a narrow phone, so nothing overflows.
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        spacing: AppSpacing.lg,
-        runSpacing: AppSpacing.xs,
+      // Why: the name is the longest item, so it gets a line of its own; class
+      // and roll are short and share the line below. Wrap lets them drop to
+      // separate lines on a very narrow phone instead of overflowing.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _InfoItem(label: 'Name', value: name),
-          _InfoItem(label: 'Class', value: className),
-          _InfoItem(label: 'Roll', value: roll),
+          // --- Name ---
+          _InfoItem(label: 'নাম', value: name),
+          const SizedBox(height: AppSpacing.xs),
+
+          // --- Class and roll ---
+          Wrap(
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.xs,
+            children: [
+              _InfoItem(
+                label: 'শ্রেণী',
+                value: ResultCardFormat.classOrdinal(className),
+              ),
+              _InfoItem(
+                label: 'রোল',
+                value: ResultCardFormat.banglaDigits(roll),
+              ),
+            ],
+          ),
         ],
       ),
     );

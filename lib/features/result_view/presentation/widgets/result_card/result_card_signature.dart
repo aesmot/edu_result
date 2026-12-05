@@ -26,11 +26,11 @@ class ResultCardSignature extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
 
-          const Expanded(child: _SignatureSlot(title: 'Class Teacher')),
-          const Expanded(child: _SignatureSlot(title: 'Head of Exam Dept.')),
+          const Expanded(child: _SignatureSlot(title: 'শ্রেণী শিক্ষক')),
+
           Expanded(
             child: _SignatureSlot(
-              title: 'Principal',
+              title: 'অধ্যক্ষ্য',
               name: (principal == null || principal.isEmpty) ? null : principal,
             ),
           ),

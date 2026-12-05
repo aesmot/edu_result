@@ -9,7 +9,9 @@ import 'result_card_format.dart';
 /// Overall result of the student: total, GPA, grade, pass/fail and merit.
 ///
 /// Shows the values the main result sheet already calculated; nothing is
-/// recalculated here.
+/// recalculated here. Labels and digits are Bangla to match the rest of the
+/// card; the letter grade stays as the grade scale defines it. GPA, grade and
+/// the pass/fail word sit in boxes so the result stands out at a glance.
 class ResultCardSummary extends StatelessWidget {
   const ResultCardSummary({super.key, required this.data});
 
@@ -19,6 +21,11 @@ class ResultCardSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final row = data.row;
     final merit = row.merit;
+
+    // Why two colours: GPA and grade are information (primary, or red for a
+    // failure); only the pass/fail word is green.
+    final scoreColor = row.passed ? AppColors.primary : AppColors.error;
+    final resultColor = row.passed ? AppColors.success : AppColors.error;
 
     return Container(
       width: double.infinity,
@@ -42,24 +49,38 @@ class ResultCardSummary extends StatelessWidget {
             runSpacing: AppSpacing.sm,
             children: [
               _SummaryItem(
-                label: 'Total Marks',
-                value: ResultCardFormat.number(row.total),
+                label: 'মোট নম্বর',
+                value: ResultCardFormat.banglaDigits(
+                  ResultCardFormat.number(row.total),
+                ),
               ),
-              _SummaryItem(label: 'GPA', value: row.gpa.toStringAsFixed(2)),
-              _SummaryItem(
-                label: 'Grade',
+              _SummaryBadge(
+                label: 'জিপিএ',
+                value: ResultCardFormat.banglaDigits(
+                  row.gpa.toStringAsFixed(2),
+                ),
+                color: scoreColor,
+              ),
+              _SummaryBadge(
+                label: 'গ্রেড',
                 value: row.grade,
-                color: row.passed ? null : AppColors.error,
+                color: scoreColor,
               ),
-              _ResultBadge(passed: row.passed),
+              _SummaryBadge(
+                value: row.passed ? 'উত্তীর্ণ' : 'অনুত্তীর্ণ',
+                color: resultColor,
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
 
           // --- Merit (failed students have none) ---
           _SummaryItem(
-            label: 'Merit Position',
-            value: merit == null ? '--' : '$merit out of ${data.totalStudents}',
+            label: 'মেধা স্থান',
+            value: merit == null
+                ? '--'
+                : '${ResultCardFormat.banglaDigits('${data.totalStudents}')} '
+                'জনের মধ্যে ${ResultCardFormat.ordinal(merit)}',
           ),
         ],
       ),
@@ -69,13 +90,10 @@ class ResultCardSummary extends StatelessWidget {
 
 /// One "Label : value" pair; the value is bold so it stands out.
 class _SummaryItem extends StatelessWidget {
-  const _SummaryItem({required this.label, required this.value, this.color});
+  const _SummaryItem({required this.label, required this.value});
 
   final String label;
   final String value;
-
-  /// Value colour; falls back to [AppColors.textPrimary].
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -84,13 +102,13 @@ class _SummaryItem extends StatelessWidget {
         children: [
           TextSpan(
             text: '$label : ',
-            style: AppTypography.bodyMedium
+            style: AppTypography.bodyLarge
                 .copyWith(color: AppColors.textSecondary),
           ),
           TextSpan(
             text: value,
-            style: AppTypography.bodyMedium.copyWith(
-              color: color ?? AppColors.textPrimary,
+            style: AppTypography.bodyLarge.copyWith(
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -100,16 +118,19 @@ class _SummaryItem extends StatelessWidget {
   }
 }
 
-/// Green "Pass" or red "Fail" badge, worded like the main result table.
-class _ResultBadge extends StatelessWidget {
-  const _ResultBadge({required this.passed});
+/// A boxed value in [color]: "label : value", or just the value when there is
+/// no [label] (used for the pass/fail word).
+class _SummaryBadge extends StatelessWidget {
+  const _SummaryBadge({required this.value, required this.color, this.label});
 
-  final bool passed;
+  final String? label;
+  final String value;
+
+  /// Border and value colour.
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final color = passed ? AppColors.success : AppColors.error;
-
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -120,10 +141,22 @@ class _ResultBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(color: color),
       ),
-      child: Text(
-        passed ? 'Pass' : 'Fail',
-        style: AppTypography.bodyMedium
-            .copyWith(color: color, fontWeight: FontWeight.w700),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            if (label != null)
+              TextSpan(
+                text: '$label : ',
+                style: AppTypography.bodyLarge
+                    .copyWith(color: AppColors.textSecondary),
+              ),
+            TextSpan(
+              text: value,
+              style: AppTypography.bodyLarge
+                  .copyWith(color: color, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
       ),
     );
   }

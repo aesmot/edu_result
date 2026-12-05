@@ -50,12 +50,24 @@ class AppTypography {
   );
 
   /// TextField Label / Hint Text
+  /// Larger body text, for key figures such as the result card summary.
+  static const TextStyle bodyLarge = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.normal,
+    color: Colors.black87,
+    fontFamily: fontFamily,
+  );
+
+  /// TextField Label / Hint Text
+
   static const TextStyle inputLabel = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: Colors.grey,
     fontFamily: fontFamily,
   );
+
+
 
   /// Small Text / Footer Text (e.g. "Don't have an account?")
   static const TextStyle bodySmall = TextStyle(

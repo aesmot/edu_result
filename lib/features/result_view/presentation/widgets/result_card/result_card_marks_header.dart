@@ -51,16 +51,16 @@ class ResultCardMarksHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          cell('Subject', subjectWidth, start: true),
-          cell('Full', ResultCardMarksLayout.fullWidth),
-          if (showMcq) cell('MCQ', ResultCardMarksLayout.componentWidth),
-          if (showWritten) cell('Written', ResultCardMarksLayout.componentWidth),
+          cell('বিষয়', subjectWidth, start: true),
+          cell('পূর্ণমান', ResultCardMarksLayout.fullWidth),
+          if (showMcq) cell('এমসিকিউ', ResultCardMarksLayout.componentWidth),
+          if (showWritten) cell('লিখিত', ResultCardMarksLayout.componentWidth),
           if (showPractical)
-            cell('Practical', ResultCardMarksLayout.componentWidth),
-          cell('Total', ResultCardMarksLayout.totalWidth),
-          cell('Highest', ResultCardMarksLayout.highestWidth),
-          cell('Grade', ResultCardMarksLayout.gradeWidth),
-          cell('Point', ResultCardMarksLayout.pointWidth, divider: false),
+            cell('ব্যবহারিক', ResultCardMarksLayout.componentWidth),
+          cell('মোট', ResultCardMarksLayout.totalWidth),
+          cell('সর্বোচ্চ', ResultCardMarksLayout.highestWidth),
+          cell('গ্রেড', ResultCardMarksLayout.gradeWidth),
+          cell('জিপিএ', ResultCardMarksLayout.pointWidth, divider: false),
         ],
       ),
     );

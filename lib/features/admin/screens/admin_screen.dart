@@ -6,15 +6,14 @@ import 'package:result_management_system/features/admin/screens/recent_acitivity
 import 'package:result_management_system/features/admin/screens/widget/admin_quick_action_list.dart';
 import 'package:result_management_system/features/admin/screens/widget/exam_analytics/exam_analytics_section.dart';
 import 'package:result_management_system/features/admin/screens/widget/examination_overview/examination_overview_card.dart';
-import 'package:result_management_system/features/admin/screens/widget/exam_analytics/exam_analytics_card.dart';
-import 'package:result_management_system/features/admin/screens/widget/exam_analytics/exam_analytics_summary.dart';
-import 'package:result_management_system/features/admin/screens/widget/exam_analytics/class_wise_performance.dart';
 import 'package:result_management_system/shared/widgets/section_heading.dart';
 
 import '../../../core/constant/app_colors.dart';
 import '../../../core/constant/app_spacing.dart';
 import '../../../shared/widgets/app_bar.dart';
 import '../../../shared/widgets/bottom_nav_bar.dart';
+import '../../../shared/widgets/nav_bar/management_screen.dart';
+import '../../result_view/presentation/screens/admin_result_screen.dart';
 
 /// Main dashboard screen for administrative operations.
 class AdminScreen extends StatelessWidget {
@@ -71,21 +70,19 @@ class AdminScreen extends StatelessWidget {
 
                   const SizedBox(height: AppSpacing.lg),
 
-                  ExamAnalyticsSection(),
-
-
-                  const SizedBox(height: AppSpacing.lg),
-
                   // Shortcuts to administrative management features.
                   const SectionHeading(
                     title: 'Action Management',
                     icon: Icons.grid_view_rounded,
                   ),
-
                   const SizedBox(height: AppSpacing.md),
-
                   const AdminQuickActionsSection(),
+                  const SizedBox(height: AppSpacing.lg),
 
+                  //Shortcuts to administrative management features.
+
+
+                  ExamAnalyticsSection(),
                   const SizedBox(height: AppSpacing.lg),
 
                   // Recent administrative activities and updates.
@@ -107,12 +104,43 @@ class AdminScreen extends StatelessWidget {
       ),
 
       // Admin bottom navigation.
+
+
       bottomNavigationBar: BottomNavBar(
-        currentIndex: 1,
+        currentIndex: 0,
         onTap: (index) {
-          // TODO: Connect admin tab navigation.
+          switch (index) {
+            case 0:
+            // Already on Admin Dashboard.
+              break;
+            case 1:
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AdminResultScreen(),
+                ),
+              );
+              break;
+
+            case 2:
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ManagementScreen(),
+                ),
+              );
+              break;
+
+            case 3:
+            // Profile navigation will be connected next.
+              break;
+          }
         },
         items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_rounded),
+            label: 'Home',
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.assessment_rounded),
             label: 'Results',

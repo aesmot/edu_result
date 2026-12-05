@@ -43,6 +43,7 @@ class ResultCardGradeScale extends ConsumerWidget {
               children: [
                 _GradeCell('Marks', isHeader: true),
                 _GradeCell('Grade', isHeader: true),
+                _GradeCell('GPA', isHeader: true),
               ],
             ),
 
@@ -52,6 +53,7 @@ class ResultCardGradeScale extends ConsumerWidget {
                 children: [
                   _GradeCell('${scale.minMarks} - ${scale.maxMarks}'),
                   _GradeCell(scale.grade, isBold: true),
+                  _GradeCell(scale.gradePoint.toStringAsFixed(2)),
                 ],
               ),
           ],

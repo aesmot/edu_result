@@ -9,7 +9,12 @@ import 'package:printing/printing.dart';
 
 /// Captures the rendered student result card and places it on one A4 page.
 abstract final class ResultCardImagePdfService {
-  /// Opens the platform print dialog with a single-page A4 portrait PDF.
+  /// Blank border around the card on the page, in PDF points (1/72 inch).
+  ///
+  /// Why 36 (half an inch): most printers cannot print right up to the paper
+  /// edge, and anything inside that unprintable band is cut off.
+  static const double _pageMargin = 36;
+
   static Future<void> print({
     required GlobalKey boundaryKey,
     required String fileName,
@@ -42,7 +47,7 @@ abstract final class ResultCardImagePdfService {
       document.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4,
-          margin: const pw.EdgeInsets.all(18),
+          margin: const pw.EdgeInsets.all(_pageMargin),
           build: (_) => pw.Center(
             child: pw.Image(
               pdfImage,

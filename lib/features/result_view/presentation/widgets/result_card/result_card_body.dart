@@ -39,50 +39,81 @@ class ResultCardBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // --- Header ---
-          // --- Header and grade scale ---
-          // Why: the key sits at the right of the header on a wide card and
-          // drops below it on a phone, where there is no room beside it.
+          // --- Header, student and grade scale ---
+          // Why: the grade key is the tallest item. On a wide card the student
+          // strip moves into the free space under the header, beside the key;
+          // on a phone everything stacks, since there is no room beside it.
           LayoutBuilder(
             builder: (context, constraints) {
               final header = ResultCardHeader(
                 institution: institution,
                 examLabel: data.examLabel,
               );
+              final studentInfo = ResultCardStudentInfo(
+                name: student.name,
+                className: data.className,
+                roll: student.roll,
+              );
+
               if (constraints.maxWidth < AppBreakpoints.compact) {
                 return Column(
                   children: [
                     header,
                     const SizedBox(height: AppSpacing.sm),
                     const ResultCardGradeScale(),
+                    const SizedBox(height: AppSpacing.md),
+                    studentInfo,
                   ],
                 );
               }
+
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: header),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // --- Header, centred on the whole card ---
+                        Row(
+                          children: [
+                            // Why: an invisible copy of the key keeps the
+                            // header centred on the card however wide the key
+                            // grows. heightFactor 0 gives it the key's width
+                            // but no height, so it cannot stretch this row.
+                            const Align(
+                              alignment: Alignment.topLeft,
+                              heightFactor: 0,
+                              child: Visibility(
+                                visible: false,
+                                maintainSize: true,
+                                maintainAnimation: true,
+                                maintainState: true,
+                                child: ResultCardGradeScale(),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(child: header),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+
+                        // --- Student ---
+                        studentInfo,
+                      ],
+                    ),
+                  ),
                   const SizedBox(width: AppSpacing.md),
                   const ResultCardGradeScale(),
                 ],
               );
             },
           ),
-
-
-          const SizedBox(height: AppSpacing.md),
-
-          // --- Student ---
-          ResultCardStudentInfo(
-            name: student.name,
-            className: data.className,
-            roll: student.roll,
-          ),
-          const SizedBox(height: AppSpacing.md+ AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md + AppSpacing.lg),
 
           // --- Marks ---
           ResultCardMarksTable(data: data),
-          const SizedBox(height: AppSpacing.md+ AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md + AppSpacing.lg),
 
           // --- Summary and signatures ---
           ResultCardSummary(data: data),

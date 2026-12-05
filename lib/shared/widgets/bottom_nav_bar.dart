@@ -1,6 +1,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/constant/app_colors.dart';
+
 /// Shared bottom navigation bar for Admin and Teacher dashboards.
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -16,11 +18,21 @@ class BottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BottomNavigationBar(
-      currentIndex: currentIndex,
-      onTap: onTap,
-      items: items,
-      type: BottomNavigationBarType.fixed,
+
+    return Theme(
+      data: Theme.of(context).copyWith(
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.transparent,
+      ),
+      child: BottomNavigationBar(
+        currentIndex: currentIndex,
+        onTap: onTap,
+        items: items,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: AppColors.primary,
+        unselectedItemColor: Colors.grey,
+        showUnselectedLabels: true,
+      ),
     );
   }
 }
